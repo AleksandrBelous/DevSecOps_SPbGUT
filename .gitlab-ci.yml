@@ -26,3 +26,37 @@ juice-shop-source:
     policy: pull-push
   script:
     - python scripts/fetch-juice-shop.py
+
+juice-shop-sca-image:
+  stage: test
+  image:
+    name: aquasec/trivy:0.77.0
+    entrypoint: [ "" ]
+  variables:
+    JUICE_SHOP_IMAGE: bkimminich/juice-shop:v20.5.0@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09
+    TRIVY_CACHE_DIR: "$CI_PROJECT_DIR/.local/cache/trivy"
+  cache:
+    key: trivy-0.77
+    paths:
+      - .local/cache/trivy/
+    policy: pull-push
+  script:
+    - trivy --version
+    - mkdir -p .local/reports/trivy
+    - >-
+      trivy image
+      --image-src remote
+      --scanners vuln
+      --list-all-pkgs
+      --format json
+      --output .local/reports/trivy/juice-shop-image.json
+      --timeout 15m
+      --exit-code 0
+      --no-progress
+      "$JUICE_SHOP_IMAGE"
+    - test -s .local/reports/trivy/juice-shop-image.json
+  artifacts:
+    when: always
+    paths:
+      - .local/reports/trivy/juice-shop-image.json
+    expire_in: never
