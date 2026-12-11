@@ -5,11 +5,16 @@ stages:
   - dast
   - report
 
+variables:
+  GIT_SUBMODULE_STRATEGY: normal
+  GIT_SUBMODULE_DEPTH: "1"
+
 smoke-test:
   stage: prepare
   image: alpine:3.23
   script:
     - test -f compose.yaml
+    - test -f apps/juice-shop/package.json
     - |
       printf 'Commit: %s\nPipeline: %s\nJob: %s\n' \
         "$CI_COMMIT_SHA" "$CI_PIPELINE_ID" "$CI_JOB_ID" > smoke-test.txt
@@ -18,24 +23,6 @@ smoke-test:
   artifacts:
     paths:
       - smoke-test.txt
-    expire_in: never
-
-juice-shop-source:
-  stage: prepare
-  image: python:3.14-alpine
-  cache:
-    key:
-      prefix: juice-shop-source
-      files:
-        - config/targets.json
-    paths:
-      - .local/cache/juice-shop/
-    policy: pull-push
-  script:
-    - python scripts/fetch-juice-shop.py
-  artifacts:
-    paths:
-      - .local/inputs/juice-shop/
     expire_in: never
 
 juice-shop-sca-image:
@@ -78,8 +65,7 @@ juice-shop-sca-lockfiles:
   image:
     name: aquasec/trivy:0.77.0
     entrypoint: [ "" ]
-  dependencies:
-    - juice-shop-source
+  dependencies: [ ]
   variables:
     TRIVY_CACHE_DIR: "$CI_PROJECT_DIR/.local/cache/trivy"
   cache:
@@ -89,8 +75,8 @@ juice-shop-sca-lockfiles:
     policy: pull-push
   script:
     - trivy --version
-    - test -s .local/inputs/juice-shop/package-lock.json
-    - test -s .local/inputs/juice-shop/frontend/package-lock.json
+    - test -s apps/juice-shop/package-lock.json
+    - test -s apps/juice-shop/frontend/package-lock.json
     - mkdir -p .local/reports/trivy
     - >-
       trivy fs
@@ -103,10 +89,28 @@ juice-shop-sca-lockfiles:
       --timeout 15m
       --exit-code 0
       --no-progress
-      .local/inputs/juice-shop
+      apps/juice-shop
     - test -s .local/reports/trivy/juice-shop-lockfiles.json
   artifacts:
     when: always
     paths:
       - .local/reports/trivy/juice-shop-lockfiles.json
+    expire_in: never
+
+juice-shop-sast:
+  stage: sast
+  image:
+    name: semgrep/semgrep:1.189.0
+    entrypoint: [ "" ]
+  variables:
+    SEMGREP_SEND_METRICS: "off"
+    SEMGREP_ENABLE_VERSION_CHECK: "0"
+  dependencies: [ ]
+  script:
+    - semgrep --version
+    - sh scripts/sast-juice-shop.sh
+  artifacts:
+    when: always
+    paths:
+      - .local/reports/semgrep/juice-shop.json
     expire_in: never
