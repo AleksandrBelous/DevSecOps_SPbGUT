@@ -1,5 +1,6 @@
 stages:
   - prepare
+  - sbom
   - sca
   - sast
   - dast
@@ -23,6 +24,25 @@ smoke-test:
   artifacts:
     paths:
       - smoke-test.txt
+    expire_in: never
+
+juice-shop-sbom:
+  stage: sbom
+  timeout: 20m
+  image:
+    name: aquasec/trivy:0.77.0
+    entrypoint: [ "" ]
+  dependencies: [ ]
+  variables:
+    GIT_SUBMODULE_PATHS: apps/juice-shop
+    JUICE_SHOP_IMAGE: bkimminich/juice-shop:v20.5.0@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09
+    TRIVY_CACHE_DIR: "$CI_PROJECT_DIR/.local/cache/trivy-sbom"
+  script:
+    - apk add --no-cache python3
+    - sh scripts/juice-shop/sbom-juice-shop.sh
+  artifacts:
+    paths:
+      - .local/reports/sbom/
     expire_in: never
 
 juice-shop-sca-image:
