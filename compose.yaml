@@ -3,13 +3,13 @@ name: devsecops
 services:
   gitlab:
     image: ${GITLAB_IMAGE:?Copy .env.example to .env}
-    hostname: ${GITLAB_HOST:-gitlab.lab.test}
+    hostname: gitlab
     restart: unless-stopped
     shm_size: '256m'
     stop_grace_period: 2m
     environment:
       GITLAB_OMNIBUS_CONFIG: |
-        external_url 'http://${GITLAB_HOST:-gitlab.lab.test}:${GITLAB_HTTP_PORT:-8929}'
+        external_url 'http://${GITLAB_HOST:-localhost}:${GITLAB_HTTP_PORT:-8929}'
         gitlab_rails['gitlab_shell_ssh_port'] = ${GITLAB_SSH_PORT:-2222}
         letsencrypt['enable'] = false
     ports:
@@ -19,7 +19,3 @@ services:
       - ./.local/state/gitlab/config:/etc/gitlab
       - ./.local/state/gitlab/data:/var/opt/gitlab
       - ./.local/state/gitlab/logs:/var/log/gitlab
-    networks:
-      default:
-        aliases:
-          - ${GITLAB_HOST:-gitlab.lab.test}
