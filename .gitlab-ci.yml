@@ -12,3 +12,17 @@ smoke-test:
     paths:
       - smoke-test.txt
     expire_in: never
+
+juice-shop-source:
+  stage: test
+  image: python:3.14-alpine
+  cache:
+    key:
+      prefix: juice-shop-source
+      files:
+        - config/targets.json
+    paths:
+      - .local/cache/juice-shop/
+    policy: pull-push
+  script:
+    - python scripts/fetch-juice-shop.py
