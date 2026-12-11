@@ -56,7 +56,7 @@ services:
       - ./config/zap:/work/config/zap:ro
       - ./scripts:/work/scripts:ro
       - ./.local/reports/zap:/work/.local/reports/zap
-    command: [ python3, scripts/dast-juice-shop.py ]
+    command: [ bash, scripts/dast-juice-shop.sh ]
 
 networks:
   targets:

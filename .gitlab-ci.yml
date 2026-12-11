@@ -114,3 +114,29 @@ juice-shop-sast:
     paths:
       - .local/reports/semgrep/juice-shop.json
     expire_in: never
+
+juice-shop-dast:
+  stage: dast
+  timeout: 15m
+  image:
+    name: ghcr.io/zaproxy/zaproxy:2.17.1@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
+    entrypoint: [ "" ]
+    docker:
+      user: "0"
+  services:
+    - name: bkimminich/juice-shop:v20.5.0@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09
+      alias: juice-shop
+      variables:
+        HEALTHCHECK_TCP_PORT: "3000"
+  variables:
+    GIT_SUBMODULE_STRATEGY: none
+    HOME: /tmp
+    JAVA_OPTS: -Xmx1g
+  dependencies: [ ]
+  script:
+    - bash scripts/dast-juice-shop.sh
+  artifacts:
+    when: always
+    paths:
+      - .local/reports/zap/
+    expire_in: never
