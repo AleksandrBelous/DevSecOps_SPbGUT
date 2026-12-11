@@ -1,5 +1,12 @@
+stages:
+  - prepare
+  - sca
+  - sast
+  - dast
+  - report
+
 smoke-test:
-  stage: test
+  stage: prepare
   image: alpine:3.23
   script:
     - test -f compose.yaml
@@ -14,7 +21,7 @@ smoke-test:
     expire_in: never
 
 juice-shop-source:
-  stage: test
+  stage: prepare
   image: python:3.14-alpine
   cache:
     key:
@@ -28,7 +35,7 @@ juice-shop-source:
     - python scripts/fetch-juice-shop.py
 
 juice-shop-sca-image:
-  stage: test
+  stage: sca
   image:
     name: aquasec/trivy:0.77.0
     entrypoint: [ "" ]
