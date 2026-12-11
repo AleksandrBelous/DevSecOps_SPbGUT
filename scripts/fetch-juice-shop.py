@@ -2,11 +2,10 @@
 
 import hashlib
 import json
-from pathlib import Path
 import shutil
 import tarfile
 import urllib.request
-
+from pathlib import Path
 
 target = json.loads(Path("config/targets.json").read_text())["juice-shop"]
 commit = target["source_commit"]
@@ -41,8 +40,23 @@ root = destination / f"juice-shop-{commit}"
 package = json.loads((root / "package.json").read_text())
 if package["version"] != target["version"]:
     raise SystemExit("Source version does not match config/targets.json")
-for name in [target["source_license_file"], "package-lock.json", "frontend/package-lock.json"]:
+for name in [
+        target["source_license_file"], "package-lock.json", "frontend/package-lock.json"
+]:
     if not (root / name).is_file():
         raise SystemExit(f"Missing source file: {name}")
 print(f"SOURCE OK: Juice Shop {package['version']}, commit {commit}")
 print(f"Source directory: {root}")
+
+# Pass only dependency manifests and the license to the SCA job.
+inputs = Path(".local/inputs/juice-shop")
+if inputs.exists():
+    shutil.rmtree(inputs)
+for name in [
+        "package.json", "package-lock.json", "frontend/package.json",
+        "frontend/package-lock.json", target["source_license_file"]
+]:
+    output = inputs / name
+    output.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(root / name, output)
+print(f"SCA inputs: {inputs}")

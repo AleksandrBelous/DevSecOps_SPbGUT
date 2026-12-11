@@ -33,9 +33,14 @@ juice-shop-source:
     policy: pull-push
   script:
     - python scripts/fetch-juice-shop.py
+  artifacts:
+    paths:
+      - .local/inputs/juice-shop/
+    expire_in: never
 
 juice-shop-sca-image:
   stage: sca
+  dependencies: [ ]
   image:
     name: aquasec/trivy:0.77.0
     entrypoint: [ "" ]
@@ -66,4 +71,42 @@ juice-shop-sca-image:
     when: always
     paths:
       - .local/reports/trivy/juice-shop-image.json
+    expire_in: never
+
+juice-shop-sca-lockfiles:
+  stage: sca
+  image:
+    name: aquasec/trivy:0.77.0
+    entrypoint: [ "" ]
+  dependencies:
+    - juice-shop-source
+  variables:
+    TRIVY_CACHE_DIR: "$CI_PROJECT_DIR/.local/cache/trivy"
+  cache:
+    key: trivy-0.77
+    paths:
+      - .local/cache/trivy/
+    policy: pull-push
+  script:
+    - trivy --version
+    - test -s .local/inputs/juice-shop/package-lock.json
+    - test -s .local/inputs/juice-shop/frontend/package-lock.json
+    - mkdir -p .local/reports/trivy
+    - >-
+      trivy fs
+      --scanners vuln
+      --pkg-types library
+      --include-dev-deps
+      --list-all-pkgs
+      --format json
+      --output .local/reports/trivy/juice-shop-lockfiles.json
+      --timeout 15m
+      --exit-code 0
+      --no-progress
+      .local/inputs/juice-shop
+    - test -s .local/reports/trivy/juice-shop-lockfiles.json
+  artifacts:
+    when: always
+    paths:
+      - .local/reports/trivy/juice-shop-lockfiles.json
     expire_in: never
