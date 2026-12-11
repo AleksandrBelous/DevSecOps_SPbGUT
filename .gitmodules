@@ -1,3 +1,7 @@
 [submodule "apps/juice-shop"]
 	path = apps/juice-shop
 	url = https://github.com/juice-shop/juice-shop.git
+
+[submodule "apps/webgoat"]
+	path = apps/webgoat
+	url = https://github.com/WebGoat/WebGoat.git

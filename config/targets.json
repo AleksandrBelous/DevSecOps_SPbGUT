@@ -14,5 +14,24 @@
       "frontend/package-lock.json": "90212dbeb8391c9a38f34e39897320e73a41fbf45aed3fe21cac9c66e03c7ea7"
     },
     "source_license_file": "LICENSE"
+  },
+  "webgoat": {
+    "version": "2026.5",
+    "source_repository": "https://github.com/WebGoat/WebGoat",
+    "source_tag": "v2026.5",
+    "source_commit": "7e198f39189f33e1912f7cbb60e24e42635ca06a",
+    "source_path": "apps/webgoat",
+    "image": "webgoat/webgoat:v2026.5@sha256:95c23e70502d0e0e11a826a73889e2ca93f965171202c17c0c59353ba67be86a",
+    "provenance_note": "Published BuildKit provenance for linux/amd64 names the source commit. Embedded Maven POM is byte-identical to source pom.xml; JAR manifest and Maven metadata report 2026.5. No local rebuild.",
+    "verified_image_revision": "7e198f39189f33e1912f7cbb60e24e42635ca06a",
+    "verified_amd64_manifest": "sha256:070c2c307ca0fa581ed93cff8ff0338a423fd285ee82c4894719971a55702198",
+    "image_jar_path": "/home/webgoat/webgoat.jar",
+    "verified_jar_sha256": "2460f3673f79fe3c52702edb93ea230659940f22373e5295a1c162549c69714d",
+    "verified_file_sha256": {
+      "pom.xml": "0fa1efa592307b84d6989bba44a701a1d2b7cf3d9c6ed5057fbbd7116a5e53ab",
+      "Dockerfile": "5b6a5ef537a88fd8e5d9a0a12cf1cd61084a90d5ee816a19745de411ab2cdea7",
+      "LICENSE.txt": "2fea812568866fdb6ff99671ad70465bfc25ab77f86129795d08d961c30d2ca1"
+    },
+    "source_license_file": "LICENSE.txt"
   }
 }
