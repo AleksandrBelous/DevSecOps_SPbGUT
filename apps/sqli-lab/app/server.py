@@ -19,9 +19,8 @@ def lookup(name):
                 "CREATE TABLE users (name TEXT PRIMARY KEY, role TEXT NOT NULL)"
         )
         database.executemany("INSERT INTO users VALUES (?, ?)", USERS)
-        # Vulnerable baseline: this is the one query to fix in the next step.
         return database.execute(
-                f"SELECT name, role FROM users WHERE name = '{name}'"
+                "SELECT name, role FROM users WHERE name = ?", (name,)
         ).fetchall()
 
 

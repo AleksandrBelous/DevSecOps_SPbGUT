@@ -20,6 +20,9 @@ class Functional(unittest.TestCase):
     def test_unknown_user(self):
         self.assertEqual(target.lookup("missing"), [])
 
+    def test_sql_injection_is_not_accepted(self):
+        self.assertEqual(target.lookup("'OR 1--"), [])
+
     def test_admin_denied(self):
         self.assertEqual(target.dispatch("/admin", { })[0], 403)
 
