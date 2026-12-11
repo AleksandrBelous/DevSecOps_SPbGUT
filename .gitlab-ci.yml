@@ -136,6 +136,25 @@ juice-shop-sast:
       - .local/reports/semgrep/juice-shop.json
     expire_in: never
 
+webgoat-sast:
+  stage: sast
+  timeout: 10m
+  image:
+    name: semgrep/semgrep:1.189.0
+    entrypoint: [ "" ]
+  variables:
+    SEMGREP_SEND_METRICS: "off"
+    SEMGREP_ENABLE_VERSION_CHECK: "0"
+  dependencies: [ ]
+  script:
+    - semgrep --version
+    - sh scripts/webgoat/sast-webgoat.sh
+  artifacts:
+    when: always
+    paths:
+      - .local/reports/semgrep/webgoat.json
+    expire_in: never
+
 juice-shop-dast:
   stage: dast
   timeout: 15m
