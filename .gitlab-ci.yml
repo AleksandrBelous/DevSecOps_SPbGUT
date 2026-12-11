@@ -41,19 +41,7 @@ juice-shop-sca-image:
     policy: pull-push
   script:
     - trivy --version
-    - mkdir -p .local/reports/trivy
-    - >-
-      trivy image
-      --image-src remote
-      --scanners vuln
-      --list-all-pkgs
-      --format json
-      --output .local/reports/trivy/juice-shop-image.json
-      --timeout 15m
-      --exit-code 0
-      --no-progress
-      "$JUICE_SHOP_IMAGE"
-    - test -s .local/reports/trivy/juice-shop-image.json
+    - sh scripts/juice-shop/sca-image.sh
   artifacts:
     when: always
     paths:
@@ -75,26 +63,59 @@ juice-shop-sca-lockfiles:
     policy: pull-push
   script:
     - trivy --version
-    - test -s apps/juice-shop/package-lock.json
-    - test -s apps/juice-shop/frontend/package-lock.json
-    - mkdir -p .local/reports/trivy
-    - >-
-      trivy fs
-      --scanners vuln
-      --pkg-types library
-      --include-dev-deps
-      --list-all-pkgs
-      --format json
-      --output .local/reports/trivy/juice-shop-lockfiles.json
-      --timeout 15m
-      --exit-code 0
-      --no-progress
-      apps/juice-shop
-    - test -s .local/reports/trivy/juice-shop-lockfiles.json
+    - sh scripts/juice-shop/sca-lockfiles.sh
   artifacts:
     when: always
     paths:
       - .local/reports/trivy/juice-shop-lockfiles.json
+    expire_in: never
+
+webgoat-sca-image:
+  stage: sca
+  timeout: 20m
+  image:
+    name: aquasec/trivy:0.77.0
+    entrypoint: [ "" ]
+  dependencies: [ ]
+  variables:
+    GIT_SUBMODULE_STRATEGY: none
+    WEBGOAT_IMAGE: webgoat/webgoat:v2026.5@sha256:95c23e70502d0e0e11a826a73889e2ca93f965171202c17c0c59353ba67be86a
+    TRIVY_CACHE_DIR: "$CI_PROJECT_DIR/.local/cache/trivy"
+  cache:
+    key: trivy-0.77
+    paths:
+      - .local/cache/trivy/
+    policy: pull-push
+  script:
+    - trivy --version
+    - sh scripts/webgoat/sca-webgoat.sh
+  artifacts:
+    when: always
+    paths:
+      - .local/reports/trivy/webgoat-image.json
+    expire_in: never
+
+webgoat-sca-dependencies:
+  stage: sca
+  timeout: 20m
+  image:
+    name: aquasec/trivy:0.77.0
+    entrypoint: [ "" ]
+  dependencies: [ ]
+  variables:
+    TRIVY_CACHE_DIR: "$CI_PROJECT_DIR/.local/cache/trivy"
+  cache:
+    key: trivy-0.77
+    paths:
+      - .local/cache/trivy/
+    policy: pull-push
+  script:
+    - trivy --version
+    - sh scripts/webgoat/sca-dependencies.sh
+  artifacts:
+    when: always
+    paths:
+      - .local/reports/trivy/webgoat-dependencies.json
     expire_in: never
 
 juice-shop-sast:
@@ -108,7 +129,7 @@ juice-shop-sast:
   dependencies: [ ]
   script:
     - semgrep --version
-    - sh scripts/sast-juice-shop.sh
+    - sh scripts/juice-shop/sast-juice-shop.sh
   artifacts:
     when: always
     paths:
@@ -134,7 +155,7 @@ juice-shop-dast:
     JAVA_OPTS: -Xmx1g
   dependencies: [ ]
   script:
-    - bash scripts/dast-juice-shop.sh
+    - bash scripts/juice-shop/dast-juice-shop.sh
   artifacts:
     when: always
     paths:

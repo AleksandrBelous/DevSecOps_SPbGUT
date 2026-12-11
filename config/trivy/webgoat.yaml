@@ -1,0 +1,8 @@
+# Maven Central mirror documented at https://docs.cloud.google.com/docs/buildpacks/java
+# Both repo.maven.apache.org and repo1.maven.org returned HTTP 429 during scanning.
+scan:
+  maven:
+    mirrors:
+      - source: https://repo.maven.apache.org/maven2/
+        targets:
+          - https://maven-central.storage-download.googleapis.com/maven2/
