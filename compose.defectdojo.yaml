@@ -1,0 +1,105 @@
+# Adapted from DefectDojo 3.6.0 docker-compose.yml; uses published release images.
+# Run with --env-file .local/secrets/defectdojo.env -f compose.defectdojo.yaml
+name: devsecops-dojo
+
+x-dojo: &dojo
+  image: defectdojo/defectdojo-django:3.6.0@sha256:58dffbbc1bd9985b090a2366dfedd331fddf0128f7730fb4190ceaff2cd3b71d
+  environment: &dojo-env
+    DD_DEBUG: 'False'
+    DD_ALLOWED_HOSTS: localhost,127.0.0.1,nginx
+    DD_DATABASE_URL: postgresql://defectdojo:${DD_DATABASE_PASSWORD:?Run prepare-env.py}@postgres:5432/defectdojo
+    DD_CELERY_BROKER_URL: redis://valkey:6379/0
+    DD_CACHE_URL: redis://valkey:6379/1
+    DD_SECRET_KEY: ${DD_SECRET_KEY:?Run prepare-env.py}
+    DD_CREDENTIAL_AES_256_KEY: ${DD_CREDENTIAL_AES_256_KEY:?Run prepare-env.py}
+    DD_DATABASE_READINESS_TIMEOUT: '60'
+    DD_UWSGI_NUM_OF_PROCESSES: '2'
+    DD_UWSGI_NUM_OF_THREADS: '2'
+    DD_CELERY_WORKER_AUTOSCALE_MAX: '2'
+    DD_CELERY_WORKER_AUTOSCALE_MIN: '1'
+  depends_on: &dojo-dependencies
+    initializer:
+      condition: service_completed_successfully
+    postgres:
+      condition: service_healthy
+    valkey:
+      condition: service_healthy
+
+services:
+  nginx:
+    image: defectdojo/defectdojo-nginx:3.6.0@sha256:26e6f63cdfcaa9602e0045cbb88cd101b8dcc56ce3d6a218910912d9d60527c0
+    depends_on:
+      uwsgi:
+        condition: service_healthy
+    environment:
+      DD_UWSGI_HOST: uwsgi
+      DD_UWSGI_PORT: '3031'
+      NGINX_METRICS_ENABLED: 'false'
+    ports:
+      - '127.0.0.1:8082:8080'
+    volumes:
+      - ./.local/state/defectdojo/media:/usr/share/nginx/html/media:ro
+
+  uwsgi:
+    <<: *dojo
+    entrypoint: [ '/entrypoint-uwsgi.sh' ]
+    volumes:
+      - ./.local/state/defectdojo/media:/app/media
+    healthcheck:
+      test: [ CMD, python3, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/login', timeout=5)" ]
+      interval: 10s
+      timeout: 10s
+      retries: 18
+      start_period: 60s
+
+  celeryworker:
+    <<: *dojo
+    entrypoint: [ '/entrypoint-celery-worker.sh' ]
+    volumes:
+      - ./.local/state/defectdojo/media:/app/media
+
+  celerybeat:
+    <<: *dojo
+    entrypoint: [ '/entrypoint-celery-beat.sh' ]
+
+  initializer:
+    <<: *dojo
+    entrypoint: [ '/entrypoint-initializer.sh' ]
+    environment:
+      <<: *dojo-env
+      DD_INITIALIZE: 'true'
+      DD_ADMIN_USER: admin
+      DD_ADMIN_MAIL: admin@defectdojo.local
+      DD_ADMIN_FIRST_NAME: Lab
+      DD_ADMIN_LAST_NAME: Admin
+      DD_ADMIN_PASSWORD: ${DD_ADMIN_PASSWORD:?Run prepare-env.py}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:18.6-alpine@sha256:9ba53c7d41ea093baf5c1ba635ba5434c4f979880527d49bb7d9237d3193085b
+    environment:
+      PGDATA: /var/lib/postgresql/data
+      POSTGRES_DB: defectdojo
+      POSTGRES_USER: defectdojo
+      POSTGRES_PASSWORD: ${DD_DATABASE_PASSWORD:?Run prepare-env.py}
+    volumes:
+      - ./.local/state/defectdojo/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: [ CMD, pg_isready, -U, defectdojo, -d, defectdojo ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  valkey:
+    image: valkey/valkey:9.1.2-alpine@sha256:48332870af354a799964c0012ae1194a0bf2bf894eb508f945810596dc2d8d11
+    volumes:
+      - ./.local/state/defectdojo/valkey:/data
+    healthcheck:
+      test: [ CMD, valkey-cli, ping ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
