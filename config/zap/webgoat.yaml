@@ -16,7 +16,8 @@ env:
         verification:
           method: response
           loggedInRegex: 'SqlInjection|href="/WebGoat/logout"'
-          loggedOutRegex: 'name=["'']username["'']'
+          # A protected endpoint redirects without rendering the login form.
+          loggedOutRegex: '(?i)Location:\s*(?:https?://[^/\s]+)?/WebGoat/login(?:[?\s]|$)|name=["'']username["'']'
       sessionManagement:
         method: cookie
       users:
@@ -88,12 +89,12 @@ jobs:
     parameters:
       user: scanner
     requests:
-      - url: '${WEBGOAT_URL}/service/lessonmenu.mvc'
+      - url: '${WEBGOAT_URL}/service/lessonmenu.mvc?zap-auth-check=after-scan'
         responseCode: 200
     tests:
       - name: authenticated-after-scan
         type: url
-        url: '${WEBGOAT_URL}/service/lessonmenu.mvc'
+        url: '${WEBGOAT_URL}/service/lessonmenu.mvc?zap-auth-check=after-scan'
         operator: and
         requestHeaderRegex: '(?i)Cookie:.*JSESSIONID='
         requestBodyRegex: '^$'
