@@ -29,3 +29,20 @@ services:
     volumes:
       - ./.local/state/runner:/etc/gitlab-runner
       - /var/run/docker.sock:/var/run/docker.sock
+
+  juice-shop:
+    image: bkimminich/juice-shop:v20.5.0@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09
+    profiles: [ targets ]
+    ports:
+      - '127.0.0.1:3001:3000'
+    networks:
+      - targets
+    healthcheck:
+      test: [ CMD, /nodejs/bin/node, -e, "fetch('http://127.0.0.1:3000/rest/admin/application-version').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))" ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+networks:
+  targets:

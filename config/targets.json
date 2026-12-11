@@ -1,0 +1,19 @@
+{
+  "juice-shop": {
+    "version": "20.5.0",
+    "source_repository": "https://github.com/juice-shop/juice-shop",
+    "source_tag": "v20.5.0",
+    "source_commit": "ab1f9935be5aaaaab0e9f9cfe5daf6f237764f23",
+    "source_archive_url": "https://codeload.github.com/juice-shop/juice-shop/tar.gz/ab1f9935be5aaaaab0e9f9cfe5daf6f237764f23",
+    "source_archive_sha256": "c1f2169b5b639d0e3313f5095f9672ca2c4d481f574d04e7e4c8c9708865859c",
+    "image": "bkimminich/juice-shop:v20.5.0@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09",
+    "provenance_note": "Upstream release sources and prebuilt image. Image version/revision and package.json plus both lockfile hashes match the source snapshot. No local rebuild.",
+    "verified_image_revision": "ab1f993",
+    "verified_file_sha256": {
+      "package.json": "cccf3f86585c15d069c10be57d0974c7756e1ba5e7fc8ae1751b67450b9e644d",
+      "package-lock.json": "c3975955ea781a66dea0f1392846c8e116875d6875fa5ae49b1c569df864cdc7",
+      "frontend/package-lock.json": "90212dbeb8391c9a38f34e39897320e73a41fbf45aed3fe21cac9c66e03c7ea7"
+    },
+    "source_license_file": "LICENSE"
+  }
+}
