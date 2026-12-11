@@ -1,0 +1,131 @@
+# Bounded authenticated scan of one SQL lesson endpoint, not all WebGoat lessons.
+env:
+  contexts:
+    - name: webgoat
+      urls: ['${WEBGOAT_URL}/start.mvc']
+      includePaths:
+        - '${WEBGOAT_URL}/(?:login|welcome[.]mvc|start[.]mvc|service/lessonmenu[.]mvc|SqlInjectionMitigations/servers)(?:[?].*)?'
+      excludePaths:
+        - '${WEBGOAT_URL}/(?!(?:login|welcome[.]mvc|start[.]mvc|service/lessonmenu[.]mvc|SqlInjectionMitigations/servers)(?:[?].*)?$).*'
+      authentication:
+        method: form
+        parameters:
+          loginPageUrl: '${WEBGOAT_URL}/login'
+          loginRequestUrl: '${WEBGOAT_URL}/login'
+          loginRequestBody: 'username={%username%}&password={%password%}'
+        verification:
+          method: response
+          loggedInRegex: 'SqlInjection|href="/WebGoat/logout"'
+          loggedOutRegex: 'name=["'']username["'']'
+      sessionManagement:
+        method: cookie
+      users:
+        - name: scanner
+          credentials:
+            username: '${ZAP_USER}'
+            password: '${ZAP_PASSWORD}'
+  parameters:
+    failOnError: true
+    failOnWarning: true
+    progressToStdout: true
+
+jobs:
+  - type: passiveScan-config
+    parameters:
+      scanOnlyInScope: true
+  - type: requestor
+    name: seed-and-auth-check
+    parameters:
+      user: scanner
+    requests:
+      - url: '${WEBGOAT_URL}/service/lessonmenu.mvc'
+        responseCode: 200
+      - url: '${WEBGOAT_URL}/SqlInjectionMitigations/servers?column=id'
+        responseCode: 200
+    tests:
+      - name: authenticated-menu
+        type: url
+        url: '${WEBGOAT_URL}/service/lessonmenu.mvc'
+        operator: and
+        requestHeaderRegex: '(?i)Cookie:.*JSESSIONID='
+        requestBodyRegex: '^$'
+        responseHeaderRegex: 'HTTP/1[.]1 200'
+        responseBodyRegex: 'SqlInjection'
+        onFail: error
+      - name: authenticated-sql-lesson
+        type: url
+        url: '${WEBGOAT_URL}/SqlInjectionMitigations/servers?column=id'
+        operator: and
+        requestHeaderRegex: '(?i)Cookie:.*JSESSIONID='
+        requestBodyRegex: '^$'
+        responseHeaderRegex: 'HTTP/1[.]1 200'
+        responseBodyRegex: '"hostname"\s*:'
+        onFail: error
+  - type: spider
+    parameters:
+      context: webgoat
+      user: scanner
+      url: '${WEBGOAT_URL}/start.mvc'
+      maxDuration: 1
+      maxDepth: 2
+      threadCount: 2
+      parseRobotsTxt: false
+      parseSitemapXml: false
+      postForm: false
+  - type: activeScan
+    parameters:
+      context: webgoat
+      user: scanner
+      url: '${WEBGOAT_URL}/SqlInjectionMitigations/servers?column=id'
+      maxScanDurationInMins: 3
+      maxRuleDurationInMins: 1
+      threadPerHost: 2
+    policyDefinition:
+      defaultStrength: low
+      defaultThreshold: medium
+  - type: requestor
+    name: auth-after-scan
+    parameters:
+      user: scanner
+    requests:
+      - url: '${WEBGOAT_URL}/service/lessonmenu.mvc'
+        responseCode: 200
+    tests:
+      - name: authenticated-after-scan
+        type: url
+        url: '${WEBGOAT_URL}/service/lessonmenu.mvc'
+        operator: and
+        requestHeaderRegex: '(?i)Cookie:.*JSESSIONID='
+        requestBodyRegex: '^$'
+        responseHeaderRegex: 'HTTP/1[.]1 200'
+        responseBodyRegex: 'SqlInjection'
+        onFail: error
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 2
+  - type: export
+    alwaysRun: true
+    parameters:
+      context: webgoat
+      type: url
+      source: all
+      fileName: '${ZAP_REPORT_DIR}/urls.txt'
+  - type: report
+    alwaysRun: true
+    parameters:
+      template: traditional-json
+      reportDir: '${ZAP_REPORT_DIR}'
+      reportFile: webgoat.json
+      reportTitle: WebGoat - bounded authenticated DAST
+  - type: report
+    alwaysRun: true
+    parameters:
+      template: traditional-xml
+      reportDir: '${ZAP_REPORT_DIR}'
+      reportFile: webgoat.xml
+  - type: report
+    alwaysRun: true
+    parameters:
+      template: traditional-html
+      reportDir: '${ZAP_REPORT_DIR}'
+      reportFile: webgoat.html
