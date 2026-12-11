@@ -210,3 +210,30 @@ webgoat-dast:
     paths:
       - .local/reports/zap/webgoat/
     expire_in: never
+
+defectdojo-import:
+  stage: report
+  image: python:3.14-alpine
+  timeout: 15m
+  resource_group: defectdojo-import
+  variables:
+    GIT_SUBMODULE_STRATEGY: none
+    DOJO_URL: http://defectdojo:8080
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true"'
+  dependencies:
+    - juice-shop-sca-image
+    - juice-shop-sca-lockfiles
+    - webgoat-sca-image
+    - webgoat-sca-dependencies
+    - juice-shop-sast
+    - webgoat-sast
+    - juice-shop-dast
+    - webgoat-dast
+  script:
+    - python scripts/defectdojo/import-reports.py
+  artifacts:
+    when: always
+    paths:
+      - .local/reports/defectdojo/import-results.json
+    expire_in: never

@@ -6,7 +6,7 @@ x-dojo: &dojo
   image: defectdojo/defectdojo-django:3.6.0@sha256:58dffbbc1bd9985b090a2366dfedd331fddf0128f7730fb4190ceaff2cd3b71d
   environment: &dojo-env
     DD_DEBUG: 'False'
-    DD_ALLOWED_HOSTS: localhost,127.0.0.1,nginx
+    DD_ALLOWED_HOSTS: localhost,127.0.0.1,nginx,defectdojo
     DD_DATABASE_URL: postgresql://defectdojo:${DD_DATABASE_PASSWORD:?Run prepare-env.py}@postgres:5432/defectdojo
     DD_CELERY_BROKER_URL: redis://valkey:6379/0
     DD_CACHE_URL: redis://valkey:6379/1
@@ -37,6 +37,10 @@ services:
       NGINX_METRICS_ENABLED: 'false'
     ports:
       - '127.0.0.1:8082:8080'
+    networks:
+      default:
+      ci:
+        aliases: [defectdojo]
     volumes:
       - ./.local/state/defectdojo/media:/usr/share/nginx/html/media:ro
 
@@ -103,3 +107,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+
+networks:
+  ci:
+    external: true
+    name: devsecops_default

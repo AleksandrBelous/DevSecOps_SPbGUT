@@ -1,0 +1,74 @@
+[
+  {
+    "product": "Juice Shop",
+    "engagement": 1,
+    "test": 1,
+    "title": "Trivy - image",
+    "scan_type": "Trivy Scan",
+    "target": "juice-shop",
+    "report": "trivy/juice-shop-image.json"
+  },
+  {
+    "product": "Juice Shop",
+    "engagement": 1,
+    "test": 4,
+    "title": "Trivy - lockfiles",
+    "scan_type": "Trivy Scan",
+    "target": "juice-shop",
+    "report": "trivy/juice-shop-lockfiles.json"
+  },
+  {
+    "product": "Juice Shop",
+    "engagement": 1,
+    "test": 2,
+    "title": "Semgrep - SAST",
+    "scan_type": "Semgrep JSON Report",
+    "target": "juice-shop",
+    "report": "semgrep/juice-shop.json"
+  },
+  {
+    "product": "Juice Shop",
+    "engagement": 1,
+    "test": 3,
+    "title": "ZAP - DAST",
+    "scan_type": "ZAP Scan",
+    "target": "juice-shop",
+    "report": "zap/juice-shop.xml"
+  },
+  {
+    "product": "WebGoat",
+    "engagement": 2,
+    "test": 8,
+    "title": "Trivy - image",
+    "scan_type": "Trivy Scan",
+    "target": "webgoat",
+    "report": "trivy/webgoat-image.json"
+  },
+  {
+    "product": "WebGoat",
+    "engagement": 2,
+    "test": 7,
+    "title": "Trivy - dependencies",
+    "scan_type": "Trivy Scan",
+    "target": "webgoat",
+    "report": "trivy/webgoat-dependencies.json"
+  },
+  {
+    "product": "WebGoat",
+    "engagement": 2,
+    "test": 5,
+    "title": "Semgrep - SAST",
+    "scan_type": "Semgrep JSON Report",
+    "target": "webgoat",
+    "report": "semgrep/webgoat.json"
+  },
+  {
+    "product": "WebGoat",
+    "engagement": 2,
+    "test": 6,
+    "title": "ZAP - DAST",
+    "scan_type": "ZAP Scan",
+    "target": "webgoat",
+    "report": "zap/webgoat/webgoat.xml"
+  }
+]
