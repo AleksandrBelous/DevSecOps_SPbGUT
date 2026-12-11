@@ -19,3 +19,13 @@ services:
       - ./.local/state/gitlab/config:/etc/gitlab
       - ./.local/state/gitlab/data:/var/opt/gitlab
       - ./.local/state/gitlab/logs:/var/log/gitlab
+
+  runner:
+    image: gitlab/gitlab-runner:alpine-v19.6.2
+    restart: unless-stopped
+    depends_on:
+      gitlab:
+        condition: service_healthy
+    volumes:
+      - ./.local/state/runner:/etc/gitlab-runner
+      - /var/run/docker.sock:/var/run/docker.sock
