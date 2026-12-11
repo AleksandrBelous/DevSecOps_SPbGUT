@@ -10,7 +10,7 @@ mkdir -p "$(dirname "$report")"
 # No --offline-scan: missing metadata must not silently reduce coverage.
 trivy fs \
   --config config/trivy/webgoat.yaml \
-  --scanners vuln \
+  --scanners vuln,secret \
   --pkg-types library \
   --list-all-pkgs \
   --format json \

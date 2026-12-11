@@ -7,7 +7,7 @@ test -s apps/juice-shop/package-lock.json
 test -s apps/juice-shop/frontend/package-lock.json
 mkdir -p .local/reports/trivy
 trivy fs \
-  --scanners vuln \
+  --scanners vuln,secret \
   --pkg-types library \
   --include-dev-deps \
   --list-all-pkgs \

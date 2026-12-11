@@ -9,7 +9,8 @@ mkdir -p "$(dirname "$report")"
 # Scan both OS packages and Java libraries inside the packaged application.
 trivy image \
   --image-src remote \
-  --scanners vuln \
+  --scanners vuln,secret \
+  --image-config-scanners secret \
   --pkg-types os,library \
   --list-all-pkgs \
   --format json \

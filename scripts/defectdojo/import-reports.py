@@ -41,7 +41,11 @@ def validate_report(path, scan_type):
         return len(report["results"])
     if not isinstance(report.get("Results"), list) or not report["Results"]:
         raise ValueError(f"No Trivy scan results: {path}")
-    return sum(len(result.get("Vulnerabilities") or []) for result in report["Results"])
+    return sum(
+            len(result.get(kind) or [])
+            for result in report["Results"]
+            for kind in ("Vulnerabilities", "Secrets")
+    )
 
 
 def multipart(fields, path):

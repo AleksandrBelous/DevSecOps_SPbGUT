@@ -18,6 +18,7 @@ for file in package.json package-lock.json frontend/package.json frontend/packag
 done
 
 # CycloneDX export inventories packages without a vulnerability database scan.
+# Vulnerabilities and secrets are reported by the SCA jobs in Trivy JSON.
 trivy image \
   --image-src "${SBOM_IMAGE_SRC:-remote}" \
   --platform linux/amd64 \
