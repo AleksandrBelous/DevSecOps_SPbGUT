@@ -1,2 +1,9 @@
-development/backlog/
-development/tasks/
+development/
+
+# Состояние сервисов, кэши, секреты и архивы инструментов.
+/.local/
+
+# Переменные окружения.
+.env
+.env.*
+!.env.example
