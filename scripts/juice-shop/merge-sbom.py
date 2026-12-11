@@ -26,15 +26,20 @@ def merge(directory):
         mapping = {ref: origin + ':' + hashlib.sha256(ref.encode()).hexdigest()
                    for ref in refs}
 
-        def remap(value):
+        def remap(value, key=None):
             if isinstance(value, dict):
-                return {key: remap(item) for key, item in value.items()}
+                return {field: remap(item, field) for field, item in value.items()}
             if isinstance(value, list):
-                return [remap(item) for item in value]
-            return mapping.get(value, value) if isinstance(value, str) else value
+                return [remap(item, key) for item in value]
+            if key in ('bom-ref', 'ref', 'dependsOn', 'provides') and isinstance(value, str):
+                return mapping.get(value, value)
+            return value
 
         for entry in entries:
+            original_purl = entry.get('purl')
             entry = remap(copy.deepcopy(entry))
+            if entry.get('purl') != original_purl:
+                raise ValueError(f'{origin}: package URL changed while remapping references')
             entry.setdefault('properties', []).append(
                 {'name': 'devsecops:inventory', 'value': origin})
             components.append(entry)
