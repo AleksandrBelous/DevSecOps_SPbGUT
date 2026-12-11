@@ -1,0 +1,14 @@
+smoke-test:
+  stage: test
+  image: alpine:3.23
+  script:
+    - test -f compose.yaml
+    - |
+      printf 'Commit: %s\nPipeline: %s\nJob: %s\n' \
+        "$CI_COMMIT_SHA" "$CI_PIPELINE_ID" "$CI_JOB_ID" > smoke-test.txt
+      uname -a >> smoke-test.txt
+    - cat smoke-test.txt
+  artifacts:
+    paths:
+      - smoke-test.txt
+    expire_in: never
