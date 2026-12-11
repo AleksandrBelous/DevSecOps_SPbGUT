@@ -237,3 +237,30 @@ defectdojo-import:
     paths:
       - .local/reports/defectdojo/import-results.json
     expire_in: never
+
+defectdojo-pdf:
+  stage: report
+  image: mcr.microsoft.com/playwright/python:v1.64.1-noble
+  timeout: 20m
+  resource_group: defectdojo-import
+  variables:
+    GIT_SUBMODULE_STRATEGY: none
+    DOJO_URL: http://defectdojo:8080
+    DOJO_REPORT_USERNAME: admin
+    PIP_CACHE_DIR: "$CI_PROJECT_DIR/.local/cache/pip"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true"'
+  needs:
+    - job: defectdojo-import
+      artifacts: true
+  cache:
+    key: playwright-python-1.64.1
+    paths:
+      - .local/cache/pip/
+  script:
+    - sh scripts/defectdojo/export-pdf.sh
+  artifacts:
+    paths:
+      - .local/reports/defectdojo/final-report.pdf
+      - .local/reports/defectdojo/pdf-manifest.json
+    expire_in: never
