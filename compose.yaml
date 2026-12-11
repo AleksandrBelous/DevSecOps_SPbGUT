@@ -44,6 +44,34 @@ services:
       retries: 12
       start_period: 30s
 
+  webgoat:
+    image: webgoat/webgoat:v2026.5@sha256:95c23e70502d0e0e11a826a73889e2ca93f965171202c17c0c59353ba67be86a
+    profiles: [ targets ]
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx1g
+      TZ: Europe/Moscow
+      WEBGOAT_HOST: localhost
+      WEBGOAT_PORT: "8081"
+      WEBWOLF_HOST: localhost
+    ports:
+      - '127.0.0.1:8081:8081'
+      - '127.0.0.1:9090:9090'
+    networks: [ targets ]
+    healthcheck:
+      # В образе нет curl/wget; проверяем HTTP через встроенный TCP Bash.
+      test:
+        - CMD
+        - bash
+        - -ec
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/8081;
+          printf 'GET /WebGoat/actuator/health HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3;
+          grep -q '^HTTP/1.[01] 200 ' <&3
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 60s
+
   zap:
     image: ghcr.io/zaproxy/zaproxy:2.17.1@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
     profiles: [ dast ]
