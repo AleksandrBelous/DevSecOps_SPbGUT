@@ -1,0 +1,110 @@
+# Bounded API experiment, not full browser/SPA coverage.
+env:
+  contexts:
+    - name: juice-shop
+      urls: ["http://juice-shop:3000"]
+      includePaths:
+        - 'http://juice-shop:3000/'
+        - 'http://juice-shop:3000/rest/products/search.*'
+        - 'http://juice-shop:3000/rest/basket/${ZAP_BASKET}'
+        - 'http://juice-shop:3000/rest/user/login'
+      excludePaths:
+        - 'http://juice-shop:3000/(?!$|rest/products/search(?:[?].*)?$|rest/basket/${ZAP_BASKET}$|rest/user/login$).*'
+      authentication:
+        method: json
+        parameters:
+          loginRequestUrl: http://juice-shop:3000/rest/user/login
+          loginRequestBody: '{"email":"{%username%}","password":"{%password%}"}'
+        verification:
+          method: response
+          loggedInRegex: '"authentication"\s*:'
+          loggedOutRegex: 'Invalid email or password'
+      sessionManagement:
+        method: headers
+        parameters:
+          Authorization: 'Bearer {%json:authentication.token%}'
+      users:
+        - name: scanner
+          credentials:
+            username: '${ZAP_USER}'
+            password: '${ZAP_PASSWORD}'
+  parameters:
+    failOnError: true
+    failOnWarning: true
+    progressToStdout: true
+
+jobs:
+  - type: passiveScan-config
+    parameters:
+      scanOnlyInScope: true
+  - type: requestor
+    name: seed-and-auth-check
+    parameters:
+      user: scanner
+    requests:
+      - url: http://juice-shop:3000/
+        responseCode: 200
+      - url: http://juice-shop:3000/rest/products/search?q=apple
+        responseCode: 200
+      - url: 'http://juice-shop:3000/rest/basket/${ZAP_BASKET}'
+        responseCode: 200
+    tests:
+      - name: authenticated-basket
+        type: url
+        url: 'http://juice-shop:3000/rest/basket/${ZAP_BASKET}'
+        operator: and
+        requestHeaderRegex: '(?i)Authorization: Bearer .+'
+        requestBodyRegex: '^$'
+        responseHeaderRegex: 'HTTP/1[.]1 200'
+        responseBodyRegex: '"Products"\s*:'
+        onFail: error
+  - type: spider
+    parameters:
+      context: juice-shop
+      user: scanner
+      maxDuration: 1
+      maxDepth: 2
+      threadCount: 2
+      parseRobotsTxt: false
+      parseSitemapXml: false
+      postForm: false
+  - type: activeScan
+    parameters:
+      context: juice-shop
+      user: scanner
+      url: http://juice-shop:3000/rest/products/search?q=apple
+      maxScanDurationInMins: 3
+      maxRuleDurationInMins: 1
+      threadPerHost: 2
+    policyDefinition:
+      defaultStrength: low
+      defaultThreshold: medium
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 2
+  - type: export
+    alwaysRun: true
+    parameters:
+      context: juice-shop
+      type: url
+      source: all
+      fileName: '${ZAP_REPORT_DIR}/urls.txt'
+  - type: report
+    alwaysRun: true
+    parameters:
+      template: traditional-json
+      reportDir: '${ZAP_REPORT_DIR}'
+      reportFile: juice-shop.json
+      reportTitle: Juice Shop - bounded API DAST
+  - type: report
+    alwaysRun: true
+    parameters:
+      template: traditional-xml
+      reportDir: '${ZAP_REPORT_DIR}'
+      reportFile: juice-shop.xml
+  - type: report
+    alwaysRun: true
+    parameters:
+      template: traditional-html
+      reportDir: '${ZAP_REPORT_DIR}'
+      reportFile: juice-shop.html

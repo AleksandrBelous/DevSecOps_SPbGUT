@@ -44,5 +44,19 @@ services:
       retries: 12
       start_period: 30s
 
+  zap:
+    image: ghcr.io/zaproxy/zaproxy:2.17.1@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
+    profiles: [ dast ]
+    networks: [ targets ]
+    working_dir: /work
+    environment:
+      HOME: /tmp
+      JAVA_OPTS: -Xmx1g
+    volumes:
+      - ./config/zap:/work/config/zap:ro
+      - ./scripts:/work/scripts:ro
+      - ./.local/reports/zap:/work/.local/reports/zap
+    command: [ python3, scripts/dast-juice-shop.py ]
+
 networks:
   targets:
