@@ -7,8 +7,7 @@ cd "${CI_PROJECT_DIR:-$PWD}"
 mkdir -p .local/reports/trivy
 trivy image \
   --image-src remote \
-  --scanners vuln,secret \
-  --image-config-scanners secret \
+  --scanners vuln \
   --list-all-pkgs \
   --format json \
   --output .local/reports/trivy/juice-shop-image.json \

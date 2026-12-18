@@ -1,4 +1,4 @@
-"""Print DefectDojo's native Report Builder output, including all eight Tests."""
+"""Print DefectDojo's native Report Builder output for all configured Tests."""
 
 import html
 import json
@@ -88,12 +88,12 @@ def main():
                 ),
                 widget(
                         "cover-page", heading="DevSecOps scan results",
-                        sub_heading="Juice Shop and WebGoat: SCA / SAST / DAST",
+                        sub_heading="Juice Shop and WebGoat: Secrets / SAST / SCA / Container / DAST",
                         meta_info=f"Pipeline {pipeline} | Commit {commit}"
                 ),
                 widget(
                         "custom-content", heading="Report scope", hidden_content=(
-                                "<p>Native DefectDojo report of all findings in the eight CI Tests, including unverified findings. "
+                                f"<p>Native DefectDojo report of all findings in the {len(config)} CI Tests, including unverified findings. "
                                 "Scanner findings require review. Automatic closure is disabled: previous findings can remain. "
                                 "This is the accumulated Dojo state after the stated pipeline, not a certification conclusion.</p>")
                 ),
@@ -141,7 +141,7 @@ def main():
         page.evaluate("document.fonts.ready")
         sections = page.locator(".finding_list_content")
         if sections.count() != len(config):
-            raise RuntimeError("The native report did not render all eight Tests")
+            raise RuntimeError(f"The native report did not render all {len(config)} Tests")
         for i, item in enumerate(expected):
             ids = sections.nth(i).locator(
                     'table#heading tr:last-child td:last-child'

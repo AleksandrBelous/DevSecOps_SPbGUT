@@ -1,4 +1,4 @@
-"""Reimport native scanner artifacts into the eight configured DefectDojo Tests."""
+"""Reimport native scanner artifacts into the configured DefectDojo Tests."""
 
 import json
 import os
@@ -26,19 +26,38 @@ def api(endpoint, body=None, content_type=None):
         raise RuntimeError(f"DefectDojo {endpoint}: HTTP {error.code}") from None
 
 
-def validate_report(path, scan_type):
+def validate_report(path, scan_type, report_kind=None):
     if scan_type == "ZAP Scan":
         root = ET.parse(path).getroot()
         if root.tag != "OWASPZAPReport" or root.find("site") is None:
             raise ValueError(f"Not a ZAP report: {path}")
         return len(root.findall(".//alertitem"))
     report = json.loads(path.read_text())
+    if not isinstance(report, dict):
+        raise ValueError(f"Invalid report object: {path}")
     if scan_type == "Semgrep JSON Report":
         if not isinstance(report.get("results"), list) or report.get("errors"):
             raise ValueError(f"Invalid/incomplete Semgrep report: {path}")
         if not report.get("paths", { }).get("scanned"):
             raise ValueError(f"No files scanned by Semgrep: {path}")
         return len(report["results"])
+    if report_kind == "secrets":
+        # Trivy 0.77 omits Results entirely when a secret-only scan is clean.
+        # Successful scanner jobs are required by CI before this import runs.
+        if (report.get("SchemaVersion") != 2 or not report.get("ArtifactName")
+                or report.get("ArtifactType") not in ("filesystem", "container_image")):
+            raise ValueError(f"Invalid Trivy secret report: {path}")
+        results = report.get("Results", [])
+        if not isinstance(results, list):
+            raise ValueError(f"Invalid Trivy secret results: {path}")
+        for result in results:
+            # Secret-only output can also contain package inventory sections.
+            if (not isinstance(result, dict) or not result.get("Target")
+                    or not isinstance(result.get("Secrets", []), list)
+                    or (result.get("Secrets") and result.get("Class") != "secret")
+                    or result.get("Vulnerabilities")):
+                raise ValueError(f"Unexpected content in Trivy secret report: {path}")
+        return sum(len(result.get("Secrets", [])) for result in results)
     if not isinstance(report.get("Results"), list) or not report["Results"]:
         raise ValueError(f"No Trivy scan results: {path}")
     return sum(
@@ -85,7 +104,7 @@ def main():
     # Check ALL artifacts and destinations before the first write to Dojo.
     for item in reports:
         item["findings"] = validate_report(
-                report_dir / item["report"], item["scan_type"]
+                report_dir / item["report"], item["scan_type"], item.get("report_kind")
                 )
     for item in reports:
         test = api(f'tests/{item["test"]}/')

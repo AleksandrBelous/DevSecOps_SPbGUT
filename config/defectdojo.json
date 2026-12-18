@@ -70,5 +70,45 @@
     "scan_type": "ZAP Scan",
     "target": "webgoat",
     "report": "zap/webgoat/webgoat.xml"
+  },
+  {
+    "product": "Juice Shop",
+    "engagement": 1,
+    "test": 9,
+    "title": "Trivy - secrets source",
+    "scan_type": "Trivy Scan",
+    "target": "juice-shop",
+    "report_kind": "secrets",
+    "report": "trivy/juice-shop-secrets-source.json"
+  },
+  {
+    "product": "Juice Shop",
+    "engagement": 1,
+    "test": 10,
+    "title": "Trivy - secrets image",
+    "scan_type": "Trivy Scan",
+    "target": "juice-shop",
+    "report_kind": "secrets",
+    "report": "trivy/juice-shop-secrets-image.json"
+  },
+  {
+    "product": "WebGoat",
+    "engagement": 2,
+    "test": 11,
+    "title": "Trivy - secrets source",
+    "scan_type": "Trivy Scan",
+    "target": "webgoat",
+    "report_kind": "secrets",
+    "report": "trivy/webgoat-secrets-source.json"
+  },
+  {
+    "product": "WebGoat",
+    "engagement": 2,
+    "test": 12,
+    "title": "Trivy - secrets image",
+    "scan_type": "Trivy Scan",
+    "target": "webgoat",
+    "report_kind": "secrets",
+    "report": "trivy/webgoat-secrets-image.json"
   }
 ]

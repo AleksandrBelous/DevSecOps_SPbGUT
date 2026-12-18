@@ -1,8 +1,10 @@
 stages:
   - prepare
-  - sbom
-  - sca
+  - secrets
   - sast
+  - sca
+  - container
+  - sbom
   - dast
   - report
 
@@ -26,6 +28,104 @@ smoke-test:
       - smoke-test.txt
     expire_in: never
 
+juice-shop-secrets-source-scan:
+  stage: secrets
+  timeout: 20m
+  image:
+    name: aquasec/trivy:0.77.0
+    entrypoint: [ "" ]
+  dependencies: [ ]
+  variables:
+    GIT_SUBMODULE_PATHS: apps/juice-shop
+    TRIVY_CACHE_DIR: "$CI_PROJECT_DIR/.local/cache/trivy"
+  cache:
+    key: trivy-0.77
+    paths:
+      - .local/cache/trivy/
+    policy: pull-push
+  script:
+    - trivy --version
+    - sh scripts/juice-shop/secrets-source.sh
+  artifacts:
+    when: always
+    paths:
+      - .local/reports/trivy/juice-shop-secrets-source.json
+    expire_in: never
+
+juice-shop-secrets-image-scan:
+  stage: secrets
+  timeout: 20m
+  image:
+    name: aquasec/trivy:0.77.0
+    entrypoint: [ "" ]
+  dependencies: [ ]
+  variables:
+    GIT_SUBMODULE_STRATEGY: none
+    JUICE_SHOP_IMAGE: bkimminich/juice-shop:v20.5.0@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09
+    TRIVY_CACHE_DIR: "$CI_PROJECT_DIR/.local/cache/trivy"
+  cache:
+    key: trivy-0.77
+    paths:
+      - .local/cache/trivy/
+    policy: pull-push
+  script:
+    - trivy --version
+    - sh scripts/juice-shop/secrets-image.sh
+  artifacts:
+    when: always
+    paths:
+      - .local/reports/trivy/juice-shop-secrets-image.json
+    expire_in: never
+
+webgoat-secrets-source-scan:
+  stage: secrets
+  timeout: 20m
+  image:
+    name: aquasec/trivy:0.77.0
+    entrypoint: [ "" ]
+  dependencies: [ ]
+  variables:
+    GIT_SUBMODULE_PATHS: apps/webgoat
+    TRIVY_CACHE_DIR: "$CI_PROJECT_DIR/.local/cache/trivy"
+  cache:
+    key: trivy-0.77
+    paths:
+      - .local/cache/trivy/
+    policy: pull-push
+  script:
+    - trivy --version
+    - sh scripts/webgoat/secrets-source.sh
+  artifacts:
+    when: always
+    paths:
+      - .local/reports/trivy/webgoat-secrets-source.json
+    expire_in: never
+
+webgoat-secrets-image-scan:
+  stage: secrets
+  timeout: 20m
+  image:
+    name: aquasec/trivy:0.77.0
+    entrypoint: [ "" ]
+  dependencies: [ ]
+  variables:
+    GIT_SUBMODULE_STRATEGY: none
+    WEBGOAT_IMAGE: webgoat/webgoat:v2026.5@sha256:95c23e70502d0e0e11a826a73889e2ca93f965171202c17c0c59353ba67be86a
+    TRIVY_CACHE_DIR: "$CI_PROJECT_DIR/.local/cache/trivy"
+  cache:
+    key: trivy-0.77
+    paths:
+      - .local/cache/trivy/
+    policy: pull-push
+  script:
+    - trivy --version
+    - sh scripts/webgoat/secrets-image.sh
+  artifacts:
+    when: always
+    paths:
+      - .local/reports/trivy/webgoat-secrets-image.json
+    expire_in: never
+
 juice-shop-sbom:
   stage: sbom
   timeout: 20m
@@ -45,8 +145,8 @@ juice-shop-sbom:
       - .local/reports/sbom/
     expire_in: never
 
-juice-shop-sca-image:
-  stage: sca
+juice-shop-container-scan:
+  stage: container
   dependencies: [ ]
   image:
     name: aquasec/trivy:0.77.0
@@ -68,7 +168,7 @@ juice-shop-sca-image:
       - .local/reports/trivy/juice-shop-image.json
     expire_in: never
 
-juice-shop-sca-lockfiles:
+juice-shop-sca-scan:
   stage: sca
   image:
     name: aquasec/trivy:0.77.0
@@ -90,8 +190,8 @@ juice-shop-sca-lockfiles:
       - .local/reports/trivy/juice-shop-lockfiles.json
     expire_in: never
 
-webgoat-sca-image:
-  stage: sca
+webgoat-container-scan:
+  stage: container
   timeout: 20m
   image:
     name: aquasec/trivy:0.77.0
@@ -115,7 +215,7 @@ webgoat-sca-image:
       - .local/reports/trivy/webgoat-image.json
     expire_in: never
 
-webgoat-sca-dependencies:
+webgoat-sca-scan:
   stage: sca
   timeout: 20m
   image:
@@ -138,7 +238,7 @@ webgoat-sca-dependencies:
       - .local/reports/trivy/webgoat-dependencies.json
     expire_in: never
 
-juice-shop-sast:
+juice-shop-sast-scan:
   stage: sast
   image:
     name: semgrep/semgrep:1.189.0
@@ -156,7 +256,7 @@ juice-shop-sast:
       - .local/reports/semgrep/juice-shop.json
     expire_in: never
 
-webgoat-sast:
+webgoat-sast-scan:
   stage: sast
   timeout: 10m
   image:
@@ -175,7 +275,7 @@ webgoat-sast:
       - .local/reports/semgrep/webgoat.json
     expire_in: never
 
-juice-shop-dast:
+juice-shop-dast-scan:
   stage: dast
   timeout: 15m
   image:
@@ -201,7 +301,7 @@ juice-shop-dast:
       - .local/reports/zap/
     expire_in: never
 
-webgoat-dast:
+webgoat-dast-scan:
   stage: dast
   timeout: 15m
   image:
@@ -242,14 +342,18 @@ defectdojo-import:
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true"'
   dependencies:
-    - juice-shop-sca-image
-    - juice-shop-sca-lockfiles
-    - webgoat-sca-image
-    - webgoat-sca-dependencies
-    - juice-shop-sast
-    - webgoat-sast
-    - juice-shop-dast
-    - webgoat-dast
+    - juice-shop-secrets-source-scan
+    - juice-shop-secrets-image-scan
+    - webgoat-secrets-source-scan
+    - webgoat-secrets-image-scan
+    - juice-shop-container-scan
+    - juice-shop-sca-scan
+    - webgoat-container-scan
+    - webgoat-sca-scan
+    - juice-shop-sast-scan
+    - webgoat-sast-scan
+    - juice-shop-dast-scan
+    - webgoat-dast-scan
   script:
     - python scripts/defectdojo/import-reports.py
   artifacts:

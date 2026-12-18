@@ -9,8 +9,7 @@ mkdir -p "$(dirname "$report")"
 # Scan both OS packages and Java libraries inside the packaged application.
 trivy image \
   --image-src remote \
-  --scanners vuln,secret \
-  --image-config-scanners secret \
+  --scanners vuln \
   --pkg-types os,library \
   --list-all-pkgs \
   --format json \
@@ -30,8 +29,8 @@ trivy convert --format template \
   "$report" > "$packages"
 for package in org.springframework:spring-core com.thoughtworks.xstream:xstream org.hsqldb:hsqldb; do
   if ! grep -Fxq "$package" "$packages"; then
-    echo "SCA incomplete: expected Java library missing: $package" >&2
+    echo "Container scan incomplete: expected Java library missing: $package" >&2
     exit 1
   fi
 done
-printf 'SCA OK: %s Java package records; Spring, XStream and HSQLDB found\n' "$(wc -l < "$packages")"
+printf 'Container scan OK: %s Java package records; Spring, XStream and HSQLDB found\n' "$(wc -l < "$packages")"
