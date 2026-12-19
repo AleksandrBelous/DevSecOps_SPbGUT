@@ -1,3 +1,6 @@
+include:
+  - local: .security-gates.yaml
+
 stages:
   - prepare
   - secrets
@@ -29,6 +32,7 @@ smoke-test:
     expire_in: never
 
 juice-shop-secrets-source-scan:
+  extends: .security-scan
   stage: secrets
   timeout: 20m
   image:
@@ -49,10 +53,12 @@ juice-shop-secrets-source-scan:
   artifacts:
     when: always
     paths:
+      - .local/reports/scan-status/$CI_JOB_NAME.json
       - .local/reports/trivy/juice-shop-secrets-source.json
     expire_in: never
 
 juice-shop-secrets-image-scan:
+  extends: .security-scan
   stage: secrets
   timeout: 20m
   image:
@@ -74,10 +80,12 @@ juice-shop-secrets-image-scan:
   artifacts:
     when: always
     paths:
+      - .local/reports/scan-status/$CI_JOB_NAME.json
       - .local/reports/trivy/juice-shop-secrets-image.json
     expire_in: never
 
 webgoat-secrets-source-scan:
+  extends: .security-scan
   stage: secrets
   timeout: 20m
   image:
@@ -98,10 +106,12 @@ webgoat-secrets-source-scan:
   artifacts:
     when: always
     paths:
+      - .local/reports/scan-status/$CI_JOB_NAME.json
       - .local/reports/trivy/webgoat-secrets-source.json
     expire_in: never
 
 webgoat-secrets-image-scan:
+  extends: .security-scan
   stage: secrets
   timeout: 20m
   image:
@@ -123,11 +133,13 @@ webgoat-secrets-image-scan:
   artifacts:
     when: always
     paths:
+      - .local/reports/scan-status/$CI_JOB_NAME.json
       - .local/reports/trivy/webgoat-secrets-image.json
     expire_in: never
 
 juice-shop-sbom:
   stage: sbom
+  when: always
   timeout: 20m
   image:
     name: aquasec/trivy:0.77.0
@@ -146,6 +158,7 @@ juice-shop-sbom:
     expire_in: never
 
 juice-shop-container-scan:
+  extends: .security-scan
   stage: container
   dependencies: [ ]
   image:
@@ -165,10 +178,12 @@ juice-shop-container-scan:
   artifacts:
     when: always
     paths:
+      - .local/reports/scan-status/$CI_JOB_NAME.json
       - .local/reports/trivy/juice-shop-image.json
     expire_in: never
 
 juice-shop-sca-scan:
+  extends: .security-scan
   stage: sca
   image:
     name: aquasec/trivy:0.77.0
@@ -187,10 +202,12 @@ juice-shop-sca-scan:
   artifacts:
     when: always
     paths:
+      - .local/reports/scan-status/$CI_JOB_NAME.json
       - .local/reports/trivy/juice-shop-lockfiles.json
     expire_in: never
 
 webgoat-container-scan:
+  extends: .security-scan
   stage: container
   timeout: 20m
   image:
@@ -212,10 +229,12 @@ webgoat-container-scan:
   artifacts:
     when: always
     paths:
+      - .local/reports/scan-status/$CI_JOB_NAME.json
       - .local/reports/trivy/webgoat-image.json
     expire_in: never
 
 webgoat-sca-scan:
+  extends: .security-scan
   stage: sca
   timeout: 20m
   image:
@@ -235,10 +254,12 @@ webgoat-sca-scan:
   artifacts:
     when: always
     paths:
+      - .local/reports/scan-status/$CI_JOB_NAME.json
       - .local/reports/trivy/webgoat-dependencies.json
     expire_in: never
 
 juice-shop-sast-scan:
+  extends: .security-scan
   stage: sast
   image:
     name: semgrep/semgrep:1.189.0
@@ -253,10 +274,12 @@ juice-shop-sast-scan:
   artifacts:
     when: always
     paths:
+      - .local/reports/scan-status/$CI_JOB_NAME.json
       - .local/reports/semgrep/juice-shop.json
     expire_in: never
 
 webgoat-sast-scan:
+  extends: .security-scan
   stage: sast
   timeout: 10m
   image:
@@ -272,10 +295,12 @@ webgoat-sast-scan:
   artifacts:
     when: always
     paths:
+      - .local/reports/scan-status/$CI_JOB_NAME.json
       - .local/reports/semgrep/webgoat.json
     expire_in: never
 
 juice-shop-dast-scan:
+  extends: .security-scan
   stage: dast
   timeout: 15m
   image:
@@ -298,10 +323,12 @@ juice-shop-dast-scan:
   artifacts:
     when: always
     paths:
+      - .local/reports/scan-status/$CI_JOB_NAME.json
       - .local/reports/zap/
     expire_in: never
 
 webgoat-dast-scan:
+  extends: .security-scan
   stage: dast
   timeout: 15m
   image:
@@ -328,6 +355,7 @@ webgoat-dast-scan:
   artifacts:
     when: always
     paths:
+      - .local/reports/scan-status/$CI_JOB_NAME.json
       - .local/reports/zap/webgoat/
     expire_in: never
 
@@ -341,7 +369,7 @@ defectdojo-import:
     DOJO_URL: http://defectdojo:8080
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true"'
-  dependencies:
+  needs:
     - juice-shop-secrets-source-scan
     - juice-shop-secrets-image-scan
     - webgoat-secrets-source-scan
