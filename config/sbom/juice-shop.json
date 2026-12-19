@@ -1,0 +1,2376 @@
+{
+  "target": "juice-shop",
+  "spec_version": "1.7",
+  "product": {
+    "type": "application",
+    "name": "OWASP Juice Shop",
+    "version": "20.5.0",
+    "description": "Веб-приложение электронной торговли для анализа безопасности веб-интерфейсов и API.",
+    "manufacturer": {
+      "name": "Bjoern Kimminich & the OWASP Juice Shop contributors"
+    },
+    "purl": "pkg:github/juice-shop/juice-shop@ab1f9935be5aaaaab0e9f9cfe5daf6f237764f23",
+    "licenses": [
+      {
+        "license": {
+          "id": "MIT"
+        }
+      }
+    ],
+    "externalReferences": [
+      {
+        "type": "vcs",
+        "url": "https://github.com/juice-shop/juice-shop"
+      },
+      {
+        "type": "website",
+        "url": "https://owasp-juice.shop"
+      }
+    ],
+    "properties": [
+      {
+        "name": "GOST:source_langs",
+        "value": "TypeScript"
+      },
+      {
+        "name": "GOST:source_langs",
+        "value": "JavaScript"
+      },
+      {
+        "name": "GOST:attack_surface",
+        "value": "yes"
+      },
+      {
+        "name": "GOST:security_function",
+        "value": "yes"
+      }
+    ]
+  },
+  "source": {
+    "repository": "https://github.com/juice-shop/juice-shop",
+    "tag": "v20.5.0",
+    "commit": "ab1f9935be5aaaaab0e9f9cfe5daf6f237764f23",
+    "path": "apps/juice-shop"
+  },
+  "container": {
+    "type": "container",
+    "name": "bkimminich/juice-shop",
+    "version": "v20.5.0",
+    "description": "Исполнение серверной части Juice Shop, предоставление API и файлов клиентской части, хранение данных приложения.",
+    "image": "bkimminich/juice-shop:v20.5.0@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09",
+    "platform": "linux/amd64",
+    "working_directory": "/juice-shop",
+    "user": "65532",
+    "entrypoint": [
+      "/nodejs/bin/node"
+    ],
+    "command": [
+      "/juice-shop/build/app.js"
+    ],
+    "runtime": {
+      "name": "Node.js",
+      "version": "24.22.3"
+    },
+    "operating_system": {
+      "name": "Debian GNU/Linux",
+      "version": "13",
+      "variant": "Distroless"
+    },
+    "service": "juice-shop",
+    "container_port": 3000,
+    "host_binding": "127.0.0.1:3001",
+    "properties": [
+      {
+        "name": "GOST:attack_surface",
+        "value": "yes"
+      },
+      {
+        "name": "GOST:security_function",
+        "value": "yes"
+      }
+    ]
+  },
+  "inventory_sources": [
+    {
+      "id": "backend-manifest",
+      "source_path": "apps/juice-shop/package.json",
+      "image_path": "/juice-shop/package.json",
+      "sha256": "cccf3f86585c15d069c10be57d0974c7756e1ba5e7fc8ae1751b67450b9e644d"
+    },
+    {
+      "id": "backend-lock",
+      "source_path": "apps/juice-shop/package-lock.json",
+      "image_path": "/juice-shop/package-lock.json",
+      "sha256": "c3975955ea781a66dea0f1392846c8e116875d6875fa5ae49b1c569df864cdc7"
+    },
+    {
+      "id": "frontend-manifest",
+      "source_path": "apps/juice-shop/frontend/package.json",
+      "image_path": "/juice-shop/frontend/package.json",
+      "sha256": "56d71dd859e1934aa6d7aa744c236b9b768685cfd7df9bfd090114642ebd63ef"
+    },
+    {
+      "id": "frontend-lock",
+      "source_path": "apps/juice-shop/frontend/package-lock.json",
+      "image_path": "/juice-shop/frontend/package-lock.json",
+      "sha256": "90212dbeb8391c9a38f34e39897320e73a41fbf45aed3fe21cac9c66e03c7ea7"
+    },
+    {
+      "id": "backend-build-bom",
+      "image_path": "/juice-shop/bom.json",
+      "sha256": "a056ee35b1421a6b291c55ab3b68dc699a2057b786f13e26dd43100fae1c88c6"
+    },
+    {
+      "id": "frontend-build-bom",
+      "image_path": "/juice-shop/frontend/dist/bom/bom.json",
+      "sha256": "a2b9a8132d2e57542bdd5c854d29d28d987d31229fa64dc12cd1e6e5ab26defc"
+    },
+    {
+      "id": "frontend-build-stats",
+      "image_path": "/juice-shop/frontend/dist/frontend/browser-stats.json",
+      "sha256": "15cb6056c928612780445dee250544061ce973363846ee111281741f25107be0"
+    }
+  ],
+  "scope": {
+    "software_components": [
+      "Код серверной и клиентской частей Juice Shop",
+      "Поставляемые npm-зависимости, включая код в frontend bundle",
+      "JavaScript-библиотеки, поставляемые непосредственно в assets",
+      "Нативные компоненты и встроенный исполняемый код библиотек",
+      "Node.js и компоненты ОС закреплённого образа"
+    ],
+    "container_contents": [
+      "ПО и библиотеки в файловой системе образа",
+      "Код браузерной части, поставляемый сервером",
+      "Файлы конфигурации, шаблоны, начальные данные и статические ресурсы приложения"
+    ],
+    "source_inventory": "Все зависимости обоих lock-файлов, включая зависимости разработки и тестирования.",
+    "build_only_rule": "Компонент относится только к сборочной среде при отсутствии его кода в поставке и использовании исключительно при сборке или тестировании. Признак dev в lock-файле не является достаточным основанием.",
+    "environment": [
+      "Хостовая ОС и ядро",
+      "Docker Engine и Docker Compose",
+      "Браузер пользователя",
+      "GitLab и GitLab Runner",
+      "Trivy, Semgrep, ZAP и DefectDojo",
+      "Внешние API, включая LLM API"
+    ],
+    "vendored_assets": [
+      {
+        "source_path": "apps/juice-shop/frontend/src/assets/private/CopyShader.js",
+        "image_path": "/juice-shop/frontend/dist/frontend/assets/private/CopyShader.js",
+        "sha256": "186fb17ba003468db8620413b36b2e0e23cc414d66177aec1f2344465f29d067"
+      },
+      {
+        "source_path": "apps/juice-shop/frontend/src/assets/private/EffectComposer.js",
+        "image_path": "/juice-shop/frontend/dist/frontend/assets/private/EffectComposer.js",
+        "sha256": "1404a0721b516369bcead64277872bc6a7bddf3995836189ec936669fc3984bf"
+      },
+      {
+        "source_path": "apps/juice-shop/frontend/src/assets/private/MaskPass.js",
+        "image_path": "/juice-shop/frontend/dist/frontend/assets/private/MaskPass.js",
+        "sha256": "af1fa148f551c698fce232dae34bd81bf3aae4508756d1b652b0c4e64495ce84"
+      },
+      {
+        "source_path": "apps/juice-shop/frontend/src/assets/private/OrbitControls.js",
+        "image_path": "/juice-shop/frontend/dist/frontend/assets/private/OrbitControls.js",
+        "sha256": "91cb9aaccc9c8d1166273839c71fdbc3cbf66b0fc712c142face5b6d1a156e23"
+      },
+      {
+        "source_path": "apps/juice-shop/frontend/src/assets/private/RenderPass.js",
+        "image_path": "/juice-shop/frontend/dist/frontend/assets/private/RenderPass.js",
+        "sha256": "dade5aed5af70e3dff988d352263237dd0b364680191f2c7f8318c1f1d3fe0ec"
+      },
+      {
+        "source_path": "apps/juice-shop/frontend/src/assets/private/ShaderPass.js",
+        "image_path": "/juice-shop/frontend/dist/frontend/assets/private/ShaderPass.js",
+        "sha256": "3ea55f893186cf80be6814381e5b65d828b2be60f14d7c83df6e387e4652c56f"
+      },
+      {
+        "source_path": "apps/juice-shop/frontend/src/assets/private/dat.gui.min.js",
+        "image_path": "/juice-shop/frontend/dist/frontend/assets/private/dat.gui.min.js",
+        "sha256": "25c1dee52120779138f4498bb4544e967fa712eae9f17b7353a729f34dd04d1b"
+      },
+      {
+        "source_path": "apps/juice-shop/frontend/src/assets/private/stats.min.js",
+        "image_path": "/juice-shop/frontend/dist/frontend/assets/private/stats.min.js",
+        "sha256": "e6d05a60a1e79aef5625e42c3880b27f74359493dea3abbe25a4155c77ac64e5"
+      },
+      {
+        "source_path": "apps/juice-shop/frontend/src/assets/private/three.js",
+        "image_path": "/juice-shop/frontend/dist/frontend/assets/private/three.js",
+        "sha256": "bedef136bc693b8db072a75691de1970e326d00a54eea514b3605c1e1018afc5"
+      }
+    ],
+    "native_component_paths": [
+      "/juice-shop/node_modules/sqlite3/build/Release/node_sqlite3.node",
+      "/juice-shop/node_modules/libxml2-wasm"
+    ]
+  },
+  "evidence": {
+    "name": "apps/juice-shop/config/default.yml:application.name; image label org.opencontainers.image.title",
+    "manufacturer": "apps/juice-shop/LICENSE:1; apps/juice-shop/package.json:author,contributors",
+    "version": "config/targets.json:juice-shop.version; apps/juice-shop/package.json:version; image label org.opencontainers.image.version",
+    "build": "apps/juice-shop/Dockerfile; apps/juice-shop/.dockerignore; apps/juice-shop/frontend/angular.json",
+    "description": "development/reports/lr-8/juice-shop-description.md",
+    "verification": "development/reports/lr-8/sbom-preparation.json",
+    "gost_properties": "development/reports/lr-8/juice-shop-description.md: разделы 4–5; server.ts; routes/login.ts; lib/insecurity.ts"
+  },
+  "reviews": [
+    {
+      "purl": "pkg:npm/%40angular/common@22.2.3",
+      "contexts": [
+        "frontend-bundle"
+      ],
+      "role": "browser-runtime",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Вспомогательная обработка данных, потоков, объектов или событий в составе указанных зависимостей приложения; входные данные ограничиваются интерфейсом вызывающего компонента. Код компонента присутствует в выходах frontend-сборки. Участвует в подготовке или обработке данных функций безопасности; окончательное решение выполняет вызывающий компонент.",
+      "evidence": [
+        "inventory: node_modules/@angular/common",
+        "image:/juice-shop/frontend/dist/frontend/browser-stats.json:outputs.inputs.bytesInOutput>0"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/%40angular/core@22.2.3",
+      "contexts": [
+        "frontend-bundle"
+      ],
+      "role": "browser-runtime",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Вспомогательная обработка данных, потоков, объектов или событий в составе указанных зависимостей приложения; входные данные ограничиваются интерфейсом вызывающего компонента. Код компонента присутствует в выходах frontend-сборки. Участвует в подготовке или обработке данных функций безопасности; окончательное решение выполняет вызывающий компонент.",
+      "evidence": [
+        "inventory: node_modules/@angular/core",
+        "image:/juice-shop/frontend/dist/frontend/browser-stats.json:outputs.inputs.bytesInOutput>0"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/%40angular/forms@22.2.3",
+      "contexts": [
+        "frontend-bundle"
+      ],
+      "role": "browser-runtime",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Вспомогательная обработка данных, потоков, объектов или событий в составе указанных зависимостей приложения; входные данные ограничиваются интерфейсом вызывающего компонента. Код компонента присутствует в выходах frontend-сборки. Участвует в подготовке или обработке данных функций безопасности; окончательное решение выполняет вызывающий компонент.",
+      "evidence": [
+        "inventory: node_modules/@angular/forms",
+        "image:/juice-shop/frontend/dist/frontend/browser-stats.json:outputs.inputs.bytesInOutput>0"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/%40angular/platform-browser@22.2.3",
+      "contexts": [
+        "frontend-bundle"
+      ],
+      "role": "browser-runtime",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Вспомогательная обработка данных, потоков, объектов или событий в составе указанных зависимостей приложения; входные данные ограничиваются интерфейсом вызывающего компонента. Код компонента присутствует в выходах frontend-сборки. Участвует в подготовке или обработке данных функций безопасности; окончательное решение выполняет вызывающий компонент.",
+      "evidence": [
+        "inventory: node_modules/@angular/platform-browser",
+        "image:/juice-shop/frontend/dist/frontend/browser-stats.json:outputs.inputs.bytesInOutput>0"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/%40angular/router@22.2.3",
+      "contexts": [
+        "frontend-bundle"
+      ],
+      "role": "browser-runtime",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Вспомогательная обработка данных, потоков, объектов или событий в составе указанных зависимостей приложения; входные данные ограничиваются интерфейсом вызывающего компонента. Код компонента присутствует в выходах frontend-сборки. Участвует в подготовке или обработке данных функций безопасности; окончательное решение выполняет вызывающий компонент.",
+      "evidence": [
+        "inventory: node_modules/@angular/router",
+        "image:/juice-shop/frontend/dist/frontend/browser-stats.json:outputs.inputs.bytesInOutput>0"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/%40fastify/busboy@2.1.1",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/@fastify/busboy",
+        "dependency path: node_modules/@ai-sdk/openai-compatible -> node_modules/@ai-sdk/provider-utils -> node_modules/undici -> node_modules/@fastify/busboy",
+        "apps/juice-shop/routes/chat.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/%40fontsource/roboto@5.3.0",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "static-resources",
+      "properties": {
+        "GOST:attack_surface": "no",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Пакет содержит шрифты, стили или наборы значков, предоставляемые интерфейсом; функции безопасности не реализует.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/@fontsource/roboto",
+        "dependency path: node_modules/@fontsource/roboto",
+        "apps/juice-shop/server.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/%40fortawesome/free-brands-svg-icons@5.15.4",
+      "contexts": [
+        "frontend-bundle"
+      ],
+      "role": "static-resources",
+      "properties": {
+        "GOST:attack_surface": "no",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Пакет содержит шрифты, стили или наборы значков, предоставляемые интерфейсом; функции безопасности не реализует.",
+      "evidence": [
+        "inventory: node_modules/@fortawesome/free-brands-svg-icons",
+        "image:/juice-shop/frontend/dist/frontend/browser-stats.json:outputs.inputs.bytesInOutput>0"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/%40fortawesome/free-regular-svg-icons@5.15.4",
+      "contexts": [
+        "frontend-bundle"
+      ],
+      "role": "static-resources",
+      "properties": {
+        "GOST:attack_surface": "no",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Пакет содержит шрифты, стили или наборы значков, предоставляемые интерфейсом; функции безопасности не реализует.",
+      "evidence": [
+        "inventory: node_modules/@fortawesome/free-regular-svg-icons",
+        "image:/juice-shop/frontend/dist/frontend/browser-stats.json:outputs.inputs.bytesInOutput>0"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/%40fortawesome/free-solid-svg-icons@5.15.4",
+      "contexts": [
+        "frontend-bundle"
+      ],
+      "role": "static-resources",
+      "properties": {
+        "GOST:attack_surface": "no",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Пакет содержит шрифты, стили или наборы значков, предоставляемые интерфейсом; функции безопасности не реализует.",
+      "evidence": [
+        "inventory: node_modules/@fortawesome/free-solid-svg-icons",
+        "image:/juice-shop/frontend/dist/frontend/browser-stats.json:outputs.inputs.bytesInOutput>0"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/%40levischuck/tiny-cbor@0.2.11",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода. Участвует в подготовке или обработке данных функций безопасности; окончательное решение выполняет вызывающий компонент.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/@levischuck/tiny-cbor",
+        "dependency path: node_modules/@simplewebauthn/server -> node_modules/@levischuck/tiny-cbor",
+        "apps/juice-shop/routes/passkey.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/%40material/material-color-utilities@0.3.0",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "browser-resources",
+      "properties": {
+        "GOST:attack_surface": "indirect",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Компонент поставляемых браузерных ресурсов и оформления интерфейса; операции аутентификации и разграничения доступа не реализует.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/@material/material-color-utilities",
+        "dependency path: node_modules/material-dynamic-colors -> node_modules/@material/material-color-utilities",
+        "apps/juice-shop/server.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/%40otplib/hotp@13.4.1",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "security-control",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "yes"
+      },
+      "rationale": "Выполняет проверку учётных данных, полномочий или допустимости входных данных либо устанавливает ограничения обработки запроса.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/@otplib/hotp",
+        "dependency path: node_modules/otplib -> node_modules/@otplib/hotp",
+        "apps/juice-shop/routes/2fa.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/%40otplib/totp@13.4.1",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "security-control",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "yes"
+      },
+      "rationale": "Выполняет проверку учётных данных, полномочий или допустимости входных данных либо устанавливает ограничения обработки запроса.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/@otplib/totp",
+        "dependency path: node_modules/otplib -> node_modules/@otplib/totp",
+        "apps/juice-shop/routes/2fa.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/%40simplewebauthn/browser@14.0.0",
+      "contexts": [
+        "frontend-bundle"
+      ],
+      "role": "browser-runtime",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Вспомогательная обработка данных, потоков, объектов или событий в составе указанных зависимостей приложения; входные данные ограничиваются интерфейсом вызывающего компонента. Код компонента присутствует в выходах frontend-сборки. Участвует в подготовке или обработке данных функций безопасности; окончательное решение выполняет вызывающий компонент.",
+      "evidence": [
+        "inventory: node_modules/@simplewebauthn/browser",
+        "image:/juice-shop/frontend/dist/frontend/browser-stats.json:outputs.inputs.bytesInOutput>0"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/%40simplewebauthn/server@14.0.3",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "security-control",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "yes"
+      },
+      "rationale": "Выполняет проверку учётных данных, полномочий или допустимости входных данных либо устанавливает ограничения обработки запроса.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/@simplewebauthn/server",
+        "dependency path: node_modules/@simplewebauthn/server",
+        "apps/juice-shop/routes/passkey.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/%40tokenizer/token@0.3.0",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "type-declarations",
+      "properties": {
+        "GOST:attack_surface": "no",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Декларации типов для проверки и трансляции TypeScript; функции обработки запросов и принятия решений отсутствуют.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/@tokenizer/token",
+        "dependency path: node_modules/file-type -> node_modules/strtok3 -> node_modules/@tokenizer/token",
+        "apps/juice-shop/routes/profileImageFileUpload.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/%40types/cors@2.8.19",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "type-declarations",
+      "properties": {
+        "GOST:attack_surface": "no",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Декларации типов для проверки и трансляции TypeScript; функции обработки запросов и принятия решений отсутствуют.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/@types/cors",
+        "dependency path: node_modules/socket.io -> node_modules/engine.io -> node_modules/@types/cors",
+        "apps/juice-shop/lib/challengeUtils.ts",
+        "apps/juice-shop/lib/startup/registerWebsocketEvents.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/%40types/debug@4.1.13",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "type-declarations",
+      "properties": {
+        "GOST:attack_surface": "no",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Декларации типов для проверки и трансляции TypeScript; функции обработки запросов и принятия решений отсутствуют.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/@types/debug",
+        "dependency path: node_modules/sequelize -> node_modules/@types/debug",
+        "apps/juice-shop/data/datacreator.ts",
+        "apps/juice-shop/lib/challengeUtils.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/%40types/ms@2.1.0",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "type-declarations",
+      "properties": {
+        "GOST:attack_surface": "no",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Декларации типов для проверки и трансляции TypeScript; функции обработки запросов и принятия решений отсутствуют.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/@types/ms",
+        "dependency path: node_modules/sequelize -> node_modules/@types/debug -> node_modules/@types/ms",
+        "apps/juice-shop/data/datacreator.ts",
+        "apps/juice-shop/lib/challengeUtils.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/%40types/node@22.7.5",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "type-declarations",
+      "properties": {
+        "GOST:attack_surface": "no",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Декларации типов для проверки и трансляции TypeScript; функции обработки запросов и принятия решений отсутствуют.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/ethers/node_modules/@types/node",
+        "dependency path: node_modules/ethers -> node_modules/ethers/node_modules/@types/node",
+        "apps/juice-shop/routes/checkKeys.ts",
+        "apps/juice-shop/routes/nftMint.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/%40types/node@26.1.2",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "type-declarations",
+      "properties": {
+        "GOST:attack_surface": "no",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Декларации типов для проверки и трансляции TypeScript; функции обработки запросов и принятия решений отсутствуют.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/@types/node",
+        "dependency path: node_modules/sequelize -> node_modules/wkx -> node_modules/@types/node",
+        "apps/juice-shop/data/datacreator.ts",
+        "apps/juice-shop/lib/challengeUtils.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/%40types/triple-beam@1.3.5",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "type-declarations",
+      "properties": {
+        "GOST:attack_surface": "no",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Декларации типов для проверки и трансляции TypeScript; функции обработки запросов и принятия решений отсутствуют.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/@types/triple-beam",
+        "dependency path: node_modules/winston -> node_modules/logform -> node_modules/@types/triple-beam",
+        "apps/juice-shop/lib/logger.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/%40types/validator@13.15.10",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "type-declarations",
+      "properties": {
+        "GOST:attack_surface": "no",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Декларации типов для проверки и трансляции TypeScript; функции обработки запросов и принятия решений отсутствуют.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/@types/validator",
+        "dependency path: node_modules/sequelize -> node_modules/@types/validator",
+        "apps/juice-shop/data/datacreator.ts",
+        "apps/juice-shop/lib/challengeUtils.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/%40types/ws@8.18.2",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "type-declarations",
+      "properties": {
+        "GOST:attack_surface": "no",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Декларации типов для проверки и трансляции TypeScript; функции обработки запросов и принятия решений отсутствуют.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/@types/ws",
+        "dependency path: node_modules/socket.io -> node_modules/engine.io -> node_modules/@types/ws",
+        "apps/juice-shop/lib/challengeUtils.ts",
+        "apps/juice-shop/lib/startup/registerWebsocketEvents.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/accepts@1.3.8",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода. Участвует в подготовке или обработке данных функций безопасности; окончательное решение выполняет вызывающий компонент.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/accepts",
+        "dependency path: node_modules/express -> node_modules/accepts",
+        "apps/juice-shop/lib/antiCheat.ts",
+        "apps/juice-shop/lib/insecurity.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/acorn@7.4.1",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/is-expression/node_modules/acorn",
+        "dependency path: node_modules/pug -> node_modules/pug-lexer -> node_modules/is-expression -> node_modules/is-expression/node_modules/acorn",
+        "apps/juice-shop/routes/userProfile.ts",
+        "apps/juice-shop/routes/videoHandler.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/asn1js@3.1.0",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода. Участвует в подготовке или обработке данных функций безопасности; окончательное решение выполняет вызывающий компонент.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/asn1js",
+        "dependency path: node_modules/@simplewebauthn/server -> node_modules/@peculiar/asn1-android -> node_modules/asn1js",
+        "apps/juice-shop/routes/passkey.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/beercss@4.0.23",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "browser-resources",
+      "properties": {
+        "GOST:attack_surface": "indirect",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Компонент поставляемых браузерных ресурсов и оформления интерфейса; операции аутентификации и разграничения доступа не реализует.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/beercss",
+        "dependency path: node_modules/beercss",
+        "apps/juice-shop/server.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/body-parser@1.20.6",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода. Участвует в подготовке или обработке данных функций безопасности; окончательное решение выполняет вызывающий компонент.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/body-parser",
+        "dependency path: node_modules/express -> node_modules/body-parser",
+        "apps/juice-shop/lib/antiCheat.ts",
+        "apps/juice-shop/lib/insecurity.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/busboy@1.6.0",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/busboy",
+        "dependency path: node_modules/multer -> node_modules/busboy",
+        "apps/juice-shop/server.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/clarinet@0.12.6",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/clarinet",
+        "dependency path: node_modules/clarinet",
+        "apps/juice-shop/lib/utils.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/config@3.3.12",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "startup-configuration",
+      "properties": {
+        "GOST:attack_surface": "no",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Обрабатывает конфигурацию и версии среды при запуске; параметры вызова задаются конфигурацией поставки.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/config",
+        "dependency path: node_modules/config",
+        "apps/juice-shop/data/datacreator.ts",
+        "apps/juice-shop/lib/antiCheat.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/content-type@1.0.5",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода. Участвует в подготовке или обработке данных функций безопасности; окончательное решение выполняет вызывающий компонент.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/content-type",
+        "dependency path: node_modules/express -> node_modules/content-type",
+        "apps/juice-shop/lib/antiCheat.ts",
+        "apps/juice-shop/lib/insecurity.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/cookie-parser@1.4.7",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/cookie-parser",
+        "dependency path: node_modules/cookie-parser",
+        "apps/juice-shop/server.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/cookie-signature@1.0.6",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "security-control",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "yes"
+      },
+      "rationale": "Выполняет проверку учётных данных, полномочий или допустимости входных данных либо устанавливает ограничения обработки запроса.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/cookie-signature",
+        "dependency path: node_modules/express -> node_modules/cookie-signature",
+        "apps/juice-shop/lib/antiCheat.ts",
+        "apps/juice-shop/lib/insecurity.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/cookie@0.7.2",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода. Участвует в подготовке или обработке данных функций безопасности; окончательное решение выполняет вызывающий компонент.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/cookie",
+        "dependency path: node_modules/express -> node_modules/cookie",
+        "apps/juice-shop/lib/antiCheat.ts",
+        "apps/juice-shop/lib/insecurity.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/engine.io-client@6.6.7",
+      "contexts": [
+        "frontend-bundle"
+      ],
+      "role": "browser-runtime",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Вспомогательная обработка данных, потоков, объектов или событий в составе указанных зависимостей приложения; входные данные ограничиваются интерфейсом вызывающего компонента. Код компонента присутствует в выходах frontend-сборки.",
+      "evidence": [
+        "inventory: node_modules/engine.io-client",
+        "image:/juice-shop/frontend/dist/frontend/browser-stats.json:outputs.inputs.bytesInOutput>0"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/engine.io-parser@5.2.3",
+      "contexts": [
+        "backend-image",
+        "frontend-bundle"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода. Код компонента присутствует в выходах frontend-сборки.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/engine.io-parser, node_modules/engine.io-parser",
+        "dependency path: node_modules/socket.io -> node_modules/engine.io -> node_modules/engine.io-parser",
+        "apps/juice-shop/lib/challengeUtils.ts",
+        "apps/juice-shop/lib/startup/registerWebsocketEvents.ts",
+        "image:/juice-shop/frontend/dist/frontend/browser-stats.json:outputs.inputs.bytesInOutput>0"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/engine.io@6.6.11",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/engine.io",
+        "dependency path: node_modules/socket.io -> node_modules/engine.io",
+        "apps/juice-shop/lib/challengeUtils.ts",
+        "apps/juice-shop/lib/startup/registerWebsocketEvents.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/esprima@1.0.4",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/notevil/node_modules/esprima",
+        "dependency path: node_modules/notevil -> node_modules/notevil/node_modules/esprima",
+        "apps/juice-shop/routes/b2bOrder.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/esprima@4.0.1",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/esprima",
+        "dependency path: node_modules/js-yaml -> node_modules/esprima",
+        "apps/juice-shop/data/staticData.ts",
+        "apps/juice-shop/lib/scripts/lintConfig.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/express-ipfilter@1.4.0",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "security-control",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "yes"
+      },
+      "rationale": "Выполняет проверку учётных данных, полномочий или допустимости входных данных либо устанавливает ограничения обработки запроса.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/express-ipfilter",
+        "dependency path: node_modules/express-ipfilter",
+        "apps/juice-shop/server.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/express-jwt@0.1.3",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "security-control",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "yes"
+      },
+      "rationale": "Выполняет проверку учётных данных, полномочий или допустимости входных данных либо устанавливает ограничения обработки запроса.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/express-jwt",
+        "dependency path: node_modules/express-jwt",
+        "apps/juice-shop/lib/insecurity.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/express-rate-limit@7.5.1",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "security-control",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "yes"
+      },
+      "rationale": "Выполняет проверку учётных данных, полномочий или допустимости входных данных либо устанавливает ограничения обработки запроса.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/express-rate-limit",
+        "dependency path: node_modules/express-rate-limit",
+        "apps/juice-shop/server.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/express@4.22.2",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода. Участвует в подготовке или обработке данных функций безопасности; окончательное решение выполняет вызывающий компонент.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/express",
+        "dependency path: node_modules/express",
+        "apps/juice-shop/lib/antiCheat.ts",
+        "apps/juice-shop/lib/insecurity.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/file-stream-rotator@1.0.0",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "logging",
+      "properties": {
+        "GOST:attack_surface": "indirect",
+        "GOST:security_function": "yes"
+      },
+      "rationale": "Формирует или записывает журнал HTTP-запросов и сообщений приложения; сведения поступают от обработчиков запросов.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/file-stream-rotator",
+        "dependency path: node_modules/file-stream-rotator",
+        "apps/juice-shop/server.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/file-type@16.5.4",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "security-control",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "yes"
+      },
+      "rationale": "Выполняет проверку учётных данных, полномочий или допустимости входных данных либо устанавливает ограничения обработки запроса.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/file-type",
+        "dependency path: node_modules/file-type",
+        "apps/juice-shop/routes/profileImageFileUpload.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/flag-icons@6.15.0",
+      "contexts": [
+        "frontend-bundle"
+      ],
+      "role": "static-resources",
+      "properties": {
+        "GOST:attack_surface": "no",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Пакет содержит шрифты, стили или наборы значков, предоставляемые интерфейсом; функции безопасности не реализует.",
+      "evidence": [
+        "inventory: node_modules/flag-icons",
+        "image:/juice-shop/frontend/dist/frontend/browser-stats.json:outputs.inputs.bytesInOutput>0"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/font-mfizz@2.4.1",
+      "contexts": [
+        "frontend-bundle"
+      ],
+      "role": "static-resources",
+      "properties": {
+        "GOST:attack_surface": "no",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Пакет содержит шрифты, стили или наборы значков, предоставляемые интерфейсом; функции безопасности не реализует.",
+      "evidence": [
+        "inventory: node_modules/font-mfizz",
+        "image:/juice-shop/frontend/dist/frontend/browser-stats.json:outputs.inputs.bytesInOutput>0"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/handlebars@4.7.9",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/handlebars",
+        "dependency path: node_modules/hbs -> node_modules/handlebars",
+        "apps/juice-shop/server.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/helmet@4.6.0",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "security-control",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "yes"
+      },
+      "rationale": "Выполняет проверку учётных данных, полномочий или допустимости входных данных либо устанавливает ограничения обработки запроса.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/helmet",
+        "dependency path: node_modules/helmet",
+        "apps/juice-shop/server.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/htmlparser2@3.3.0",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода. Участвует в подготовке или обработке данных функций безопасности; окончательное решение выполняет вызывающий компонент.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/sanitize-html/node_modules/htmlparser2",
+        "dependency path: node_modules/sanitize-html -> node_modules/sanitize-html/node_modules/htmlparser2",
+        "apps/juice-shop/lib/challengeUtils.ts",
+        "apps/juice-shop/lib/insecurity.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/js-yaml@3.15.0",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/js-yaml",
+        "dependency path: node_modules/js-yaml",
+        "apps/juice-shop/data/staticData.ts",
+        "apps/juice-shop/lib/scripts/lintConfig.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/json5@2.2.3",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "startup-configuration",
+      "properties": {
+        "GOST:attack_surface": "no",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Обрабатывает конфигурацию и версии среды при запуске; параметры вызова задаются конфигурацией поставки.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/json5",
+        "dependency path: node_modules/config -> node_modules/json5",
+        "apps/juice-shop/data/datacreator.ts",
+        "apps/juice-shop/lib/antiCheat.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/jsonwebtoken@0.1.0",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "security-control",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "yes"
+      },
+      "rationale": "Выполняет проверку учётных данных, полномочий или допустимости входных данных либо устанавливает ограничения обработки запроса.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/express-jwt/node_modules/jsonwebtoken",
+        "dependency path: node_modules/express-jwt -> node_modules/express-jwt/node_modules/jsonwebtoken",
+        "apps/juice-shop/lib/insecurity.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/jsonwebtoken@0.4.0",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "security-control",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "yes"
+      },
+      "rationale": "Выполняет проверку учётных данных, полномочий или допустимости входных данных либо устанавливает ограничения обработки запроса.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/jsonwebtoken",
+        "dependency path: node_modules/jsonwebtoken",
+        "apps/juice-shop/lib/insecurity.ts",
+        "apps/juice-shop/routes/authenticatedUsers.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/jws@0.2.6",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "security-control",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "yes"
+      },
+      "rationale": "Выполняет проверку учётных данных, полномочий или допустимости входных данных либо устанавливает ограничения обработки запроса.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/jws",
+        "dependency path: node_modules/jws",
+        "apps/juice-shop/lib/insecurity.ts",
+        "apps/juice-shop/routes/passkey.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/jwt-decode@4.0.0",
+      "contexts": [
+        "frontend-bundle"
+      ],
+      "role": "browser-runtime",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Вспомогательная обработка данных, потоков, объектов или событий в составе указанных зависимостей приложения; входные данные ограничиваются интерфейсом вызывающего компонента. Код компонента присутствует в выходах frontend-сборки. Участвует в подготовке или обработке данных функций безопасности; окончательное решение выполняет вызывающий компонент.",
+      "evidence": [
+        "inventory: node_modules/jwt-decode",
+        "image:/juice-shop/frontend/dist/frontend/browser-stats.json:outputs.inputs.bytesInOutput>0"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/libxml2-wasm@0.7.1",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/libxml2-wasm",
+        "dependency path: node_modules/libxml2-wasm",
+        "apps/juice-shop/server.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/material-dynamic-colors@1.1.4",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "browser-resources",
+      "properties": {
+        "GOST:attack_surface": "indirect",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Компонент поставляемых браузерных ресурсов и оформления интерфейса; операции аутентификации и разграничения доступа не реализует.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/material-dynamic-colors",
+        "dependency path: node_modules/material-dynamic-colors",
+        "apps/juice-shop/server.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/material-icons@1.13.14",
+      "contexts": [
+        "backend-image",
+        "frontend-bundle"
+      ],
+      "role": "static-resources",
+      "properties": {
+        "GOST:attack_surface": "no",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Пакет содержит шрифты, стили или наборы значков, предоставляемые интерфейсом; функции безопасности не реализует.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/material-icons, node_modules/material-icons",
+        "dependency path: node_modules/material-icons",
+        "apps/juice-shop/server.ts",
+        "image:/juice-shop/frontend/dist/frontend/browser-stats.json:outputs.inputs.bytesInOutput>0"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/media-typer@0.3.0",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода. Участвует в подготовке или обработке данных функций безопасности; окончательное решение выполняет вызывающий компонент.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/media-typer",
+        "dependency path: node_modules/express -> node_modules/type-is -> node_modules/media-typer",
+        "apps/juice-shop/lib/antiCheat.ts",
+        "apps/juice-shop/lib/insecurity.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/morgan@1.11.0",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "logging",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "yes"
+      },
+      "rationale": "Формирует или записывает журнал HTTP-запросов и сообщений приложения; сведения поступают от обработчиков запросов.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/morgan",
+        "dependency path: node_modules/morgan",
+        "apps/juice-shop/server.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/multer@2.4.0",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/multer",
+        "dependency path: node_modules/multer",
+        "apps/juice-shop/server.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/negotiator@0.6.3",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода. Участвует в подготовке или обработке данных функций безопасности; окончательное решение выполняет вызывающий компонент.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/accepts/node_modules/negotiator",
+        "dependency path: node_modules/express -> node_modules/accepts -> node_modules/accepts/node_modules/negotiator",
+        "apps/juice-shop/lib/antiCheat.ts",
+        "apps/juice-shop/lib/insecurity.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/negotiator@0.6.4",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/negotiator",
+        "dependency path: node_modules/compression -> node_modules/negotiator",
+        "apps/juice-shop/server.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/ng2-file-upload@10.0.0",
+      "contexts": [
+        "frontend-bundle"
+      ],
+      "role": "browser-runtime",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Вспомогательная обработка данных, потоков, объектов или событий в составе указанных зависимостей приложения; входные данные ограничиваются интерфейсом вызывающего компонента. Код компонента присутствует в выходах frontend-сборки.",
+      "evidence": [
+        "inventory: node_modules/ng2-file-upload",
+        "image:/juice-shop/frontend/dist/frontend/browser-stats.json:outputs.inputs.bytesInOutput>0"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/ngy-cookie@6.0.1000",
+      "contexts": [
+        "frontend-bundle"
+      ],
+      "role": "browser-runtime",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Вспомогательная обработка данных, потоков, объектов или событий в составе указанных зависимостей приложения; входные данные ограничиваются интерфейсом вызывающего компонента. Код компонента присутствует в выходах frontend-сборки. Участвует в подготовке или обработке данных функций безопасности; окончательное решение выполняет вызывающий компонент.",
+      "evidence": [
+        "inventory: node_modules/ngy-cookie",
+        "image:/juice-shop/frontend/dist/frontend/browser-stats.json:outputs.inputs.bytesInOutput>0"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/notevil@1.3.3",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/notevil",
+        "dependency path: node_modules/notevil",
+        "apps/juice-shop/routes/b2bOrder.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/otplib@13.4.1",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "security-control",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "yes"
+      },
+      "rationale": "Выполняет проверку учётных данных, полномочий или допустимости входных данных либо устанавливает ограничения обработки запроса.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/otplib",
+        "dependency path: node_modules/otplib",
+        "apps/juice-shop/routes/2fa.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/parseurl@1.3.3",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода. Участвует в подготовке или обработке данных функций безопасности; окончательное решение выполняет вызывающий компонент.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/parseurl",
+        "dependency path: node_modules/express -> node_modules/parseurl",
+        "apps/juice-shop/lib/antiCheat.ts",
+        "apps/juice-shop/lib/insecurity.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/path-to-regexp@0.1.13",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода. Участвует в подготовке или обработке данных функций безопасности; окончательное решение выполняет вызывающий компонент.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/path-to-regexp",
+        "dependency path: node_modules/express -> node_modules/path-to-regexp",
+        "apps/juice-shop/lib/antiCheat.ts",
+        "apps/juice-shop/lib/insecurity.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/pug-lexer@5.0.1",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/pug-lexer",
+        "dependency path: node_modules/pug -> node_modules/pug-lexer",
+        "apps/juice-shop/routes/userProfile.ts",
+        "apps/juice-shop/routes/videoHandler.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/pug-parser@6.0.0",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/pug-parser",
+        "dependency path: node_modules/pug -> node_modules/pug-parser",
+        "apps/juice-shop/routes/userProfile.ts",
+        "apps/juice-shop/routes/videoHandler.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/pug@3.0.4",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/pug",
+        "dependency path: node_modules/pug",
+        "apps/juice-shop/routes/userProfile.ts",
+        "apps/juice-shop/routes/videoHandler.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/qs@6.15.3",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода. Участвует в подготовке или обработке данных функций безопасности; окончательное решение выполняет вызывающий компонент.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/qs",
+        "dependency path: node_modules/express -> node_modules/qs",
+        "apps/juice-shop/lib/antiCheat.ts",
+        "apps/juice-shop/lib/insecurity.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/range-parser@1.2.1",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода. Участвует в подготовке или обработке данных функций безопасности; окончательное решение выполняет вызывающий компонент.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/range-parser",
+        "dependency path: node_modules/express -> node_modules/range-parser",
+        "apps/juice-shop/lib/antiCheat.ts",
+        "apps/juice-shop/lib/insecurity.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/raw-body@2.5.3",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода. Участвует в подготовке или обработке данных функций безопасности; окончательное решение выполняет вызывающий компонент.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/raw-body",
+        "dependency path: node_modules/express -> node_modules/body-parser -> node_modules/raw-body",
+        "apps/juice-shop/lib/antiCheat.ts",
+        "apps/juice-shop/lib/insecurity.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/sanitize-filename@1.6.4",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "security-control",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "yes"
+      },
+      "rationale": "Выполняет проверку учётных данных, полномочий или допустимости входных данных либо устанавливает ограничения обработки запроса.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/sanitize-filename",
+        "dependency path: node_modules/sanitize-filename",
+        "apps/juice-shop/lib/insecurity.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/sanitize-html@1.4.2",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "security-control",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "yes"
+      },
+      "rationale": "Выполняет проверку учётных данных, полномочий или допустимости входных данных либо устанавливает ограничения обработки запроса.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/sanitize-html",
+        "dependency path: node_modules/sanitize-html",
+        "apps/juice-shop/lib/challengeUtils.ts",
+        "apps/juice-shop/lib/insecurity.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/snarkdown@1.2.2",
+      "contexts": [
+        "frontend-bundle"
+      ],
+      "role": "browser-runtime",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Вспомогательная обработка данных, потоков, объектов или событий в составе указанных зависимостей приложения; входные данные ограничиваются интерфейсом вызывающего компонента. Код компонента присутствует в выходах frontend-сборки.",
+      "evidence": [
+        "inventory: node_modules/snarkdown",
+        "image:/juice-shop/frontend/dist/frontend/browser-stats.json:outputs.inputs.bytesInOutput>0"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/socket.io-client@4.8.4",
+      "contexts": [
+        "frontend-bundle"
+      ],
+      "role": "browser-runtime",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Вспомогательная обработка данных, потоков, объектов или событий в составе указанных зависимостей приложения; входные данные ограничиваются интерфейсом вызывающего компонента. Код компонента присутствует в выходах frontend-сборки.",
+      "evidence": [
+        "inventory: node_modules/socket.io-client",
+        "image:/juice-shop/frontend/dist/frontend/browser-stats.json:outputs.inputs.bytesInOutput>0"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/socket.io-parser@4.2.7",
+      "contexts": [
+        "backend-image",
+        "frontend-bundle"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода. Код компонента присутствует в выходах frontend-сборки.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/socket.io-parser, node_modules/socket.io-parser",
+        "dependency path: node_modules/socket.io -> node_modules/socket.io-parser",
+        "apps/juice-shop/lib/challengeUtils.ts",
+        "apps/juice-shop/lib/startup/registerWebsocketEvents.ts",
+        "image:/juice-shop/frontend/dist/frontend/browser-stats.json:outputs.inputs.bytesInOutput>0"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/socket.io@4.8.4",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/socket.io",
+        "dependency path: node_modules/socket.io",
+        "apps/juice-shop/lib/challengeUtils.ts",
+        "apps/juice-shop/lib/startup/registerWebsocketEvents.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/svg-captcha@1.4.0",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "security-control",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "yes"
+      },
+      "rationale": "Выполняет проверку учётных данных, полномочий или допустимости входных данных либо устанавливает ограничения обработки запроса.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/svg-captcha",
+        "dependency path: node_modules/svg-captcha",
+        "apps/juice-shop/routes/imageCaptcha.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/type-is@1.6.18",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода. Участвует в подготовке или обработке данных функций безопасности; окончательное решение выполняет вызывающий компонент.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/type-is",
+        "dependency path: node_modules/express -> node_modules/type-is",
+        "apps/juice-shop/lib/antiCheat.ts",
+        "apps/juice-shop/lib/insecurity.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/undici-types@6.19.8",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "type-declarations",
+      "properties": {
+        "GOST:attack_surface": "no",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Декларации типов для проверки и трансляции TypeScript; функции обработки запросов и принятия решений отсутствуют.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/ethers/node_modules/undici-types",
+        "dependency path: node_modules/ethers -> node_modules/ethers/node_modules/@types/node -> node_modules/ethers/node_modules/undici-types",
+        "apps/juice-shop/routes/checkKeys.ts",
+        "apps/juice-shop/routes/nftMint.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/undici-types@8.3.0",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "type-declarations",
+      "properties": {
+        "GOST:attack_surface": "no",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Декларации типов для проверки и трансляции TypeScript; функции обработки запросов и принятия решений отсутствуют.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/undici-types",
+        "dependency path: node_modules/sequelize -> node_modules/wkx -> node_modules/@types/node -> node_modules/undici-types",
+        "apps/juice-shop/data/datacreator.ts",
+        "apps/juice-shop/lib/challengeUtils.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/winston@3.19.0",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "logging",
+      "properties": {
+        "GOST:attack_surface": "indirect",
+        "GOST:security_function": "yes"
+      },
+      "rationale": "Формирует или записывает журнал HTTP-запросов и сообщений приложения; сведения поступают от обработчиков запросов.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/winston",
+        "dependency path: node_modules/winston",
+        "apps/juice-shop/lib/logger.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:npm/ws@8.21.0",
+      "contexts": [
+        "backend-image"
+      ],
+      "role": "input-processing",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Разбор запросов, сообщений, загруженных документов либо данных шаблонов в обработчиках пользовательского ввода. Участвует в подготовке или обработке данных функций безопасности; окончательное решение выполняет вызывающий компонент.",
+      "evidence": [
+        "inventory: /juice-shop/node_modules/ws",
+        "dependency path: node_modules/ethers -> node_modules/ws",
+        "apps/juice-shop/routes/checkKeys.ts",
+        "apps/juice-shop/routes/nftMint.ts"
+      ],
+      "review_status": "confirmed"
+    },
+    {
+      "purl": "pkg:deb/debian/base-files@13.8%2Bdeb13u8?arch=amd64&distro=debian-13",
+      "contexts": [
+        "image-os"
+      ],
+      "review_status": "confirmed",
+      "properties": {
+        "GOST:attack_surface": "no",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Пакет системных данных и описаний окружения; собственные обработчики входных запросов и функции безопасности отсутствуют.",
+      "evidence": [
+        "dpkg-status.json:base-files"
+      ]
+    },
+    {
+      "purl": "pkg:deb/debian/gcc-14-base@14.2.0-19?arch=amd64&distro=debian-13",
+      "contexts": [
+        "image-os"
+      ],
+      "review_status": "confirmed",
+      "properties": {
+        "GOST:attack_surface": "no",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Пакет системных данных и описаний окружения; собственные обработчики входных запросов и функции безопасности отсутствуют.",
+      "evidence": [
+        "dpkg-status.json:gcc-14-base"
+      ]
+    },
+    {
+      "purl": "pkg:deb/debian/libc6@2.41-12%2Bdeb13u5?arch=amd64&distro=debian-13",
+      "contexts": [
+        "image-os"
+      ],
+      "review_status": "confirmed",
+      "properties": {
+        "GOST:attack_surface": "indirect",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Обеспечивает исполнение серверного процесса и нативных функций обработки данных; загружается процессом Node.js и используется при выполнении функций приложения.",
+      "evidence": [
+        "runtime-components.json:sharedObjects",
+        "server.ts",
+        "models/index.ts"
+      ]
+    },
+    {
+      "purl": "pkg:deb/debian/libgcc-s1@14.2.0-19?arch=amd64&distro=debian-13",
+      "contexts": [
+        "image-os"
+      ],
+      "review_status": "confirmed",
+      "properties": {
+        "GOST:attack_surface": "indirect",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Обеспечивает исполнение серверного процесса и нативных функций обработки данных; загружается процессом Node.js и используется при выполнении функций приложения.",
+      "evidence": [
+        "runtime-components.json:sharedObjects",
+        "server.ts",
+        "models/index.ts"
+      ]
+    },
+    {
+      "purl": "pkg:deb/debian/libstdc++6@14.2.0-19?arch=amd64&distro=debian-13",
+      "contexts": [
+        "image-os"
+      ],
+      "review_status": "confirmed",
+      "properties": {
+        "GOST:attack_surface": "indirect",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Обеспечивает исполнение серверного процесса и нативных функций обработки данных; загружается процессом Node.js и используется при выполнении функций приложения.",
+      "evidence": [
+        "runtime-components.json:sharedObjects",
+        "server.ts",
+        "models/index.ts"
+      ]
+    },
+    {
+      "purl": "pkg:deb/debian/media-types@13.0.0?arch=all&distro=debian-13",
+      "contexts": [
+        "image-os"
+      ],
+      "review_status": "confirmed",
+      "properties": {
+        "GOST:attack_surface": "no",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Пакет системных данных и описаний окружения; собственные обработчики входных запросов и функции безопасности отсутствуют.",
+      "evidence": [
+        "dpkg-status.json:media-types"
+      ]
+    },
+    {
+      "purl": "pkg:deb/debian/netbase@6.5?arch=all&distro=debian-13",
+      "contexts": [
+        "image-os"
+      ],
+      "review_status": "confirmed",
+      "properties": {
+        "GOST:attack_surface": "no",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Пакет системных данных и описаний окружения; собственные обработчики входных запросов и функции безопасности отсутствуют.",
+      "evidence": [
+        "dpkg-status.json:netbase"
+      ]
+    },
+    {
+      "purl": "pkg:deb/debian/tzdata@2026f-0%2Bdeb13u1?arch=all&distro=debian-13",
+      "contexts": [
+        "image-os"
+      ],
+      "review_status": "confirmed",
+      "properties": {
+        "GOST:attack_surface": "no",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Пакет системных данных и описаний окружения; собственные обработчики входных запросов и функции безопасности отсутствуют.",
+      "evidence": [
+        "dpkg-status.json:tzdata"
+      ]
+    },
+    {
+      "purl": "pkg:deb/debian/tzdata-legacy@2026f-0%2Bdeb13u1?arch=all&distro=debian-13",
+      "contexts": [
+        "image-os"
+      ],
+      "review_status": "confirmed",
+      "properties": {
+        "GOST:attack_surface": "no",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Пакет системных данных и описаний окружения; собственные обработчики входных запросов и функции безопасности отсутствуют.",
+      "evidence": [
+        "dpkg-status.json:tzdata-legacy"
+      ]
+    },
+    {
+      "purl": "pkg:generic/node@24.22.3",
+      "contexts": [
+        "image-runtime"
+      ],
+      "review_status": "confirmed",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "yes"
+      },
+      "rationale": "Среда исполнения принимает сетевые соединения, обрабатывает HTTP и выполняет обработчики аутентификации, полномочий и регистрации событий.",
+      "evidence": [
+        "server.ts",
+        "routes/login.ts",
+        "lib/insecurity.ts",
+        "runtime-components.json:versions.node"
+      ]
+    },
+    {
+      "purl": "pkg:generic/ada@4.0.0",
+      "contexts": [
+        "node-bundled"
+      ],
+      "review_status": "confirmed",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Обрабатывает HTTP, URL или JSON в среде исполнения сетевого приложения; поддерживает передачу данных обработчикам приложения.",
+      "evidence": [
+        "runtime-components.json:versions.ada",
+        "deps/ada",
+        "server.ts"
+      ]
+    },
+    {
+      "purl": "pkg:generic/cldr@48.0",
+      "contexts": [
+        "node-bundled"
+      ],
+      "review_status": "confirmed",
+      "properties": {
+        "GOST:attack_surface": "no",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Набор локализационных данных, таблиц символов или часовых поясов в составе ICU; самостоятельные функции отсутствуют.",
+      "evidence": [
+        "runtime-components.json:versions.cldr",
+        "deps/icu-small"
+      ]
+    },
+    {
+      "purl": "pkg:generic/llhttp@9.4.4",
+      "contexts": [
+        "node-bundled"
+      ],
+      "review_status": "confirmed",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Обрабатывает HTTP, URL или JSON в среде исполнения сетевого приложения; поддерживает передачу данных обработчикам приложения.",
+      "evidence": [
+        "runtime-components.json:versions.llhttp",
+        "deps/llhttp",
+        "server.ts"
+      ]
+    },
+    {
+      "purl": "pkg:generic/simdjson@4.6.11",
+      "contexts": [
+        "node-bundled"
+      ],
+      "review_status": "confirmed",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Обрабатывает HTTP, URL или JSON в среде исполнения сетевого приложения; поддерживает передачу данных обработчикам приложения.",
+      "evidence": [
+        "runtime-components.json:versions.simdjson",
+        "deps/simdjson",
+        "server.ts"
+      ]
+    },
+    {
+      "purl": "pkg:generic/tz@2026e",
+      "contexts": [
+        "node-bundled"
+      ],
+      "review_status": "confirmed",
+      "properties": {
+        "GOST:attack_surface": "no",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Набор локализационных данных, таблиц символов или часовых поясов в составе ICU; самостоятельные функции отсутствуют.",
+      "evidence": [
+        "runtime-components.json:versions.tz",
+        "deps/icu-small"
+      ]
+    },
+    {
+      "purl": "pkg:generic/undici@7.30.2",
+      "contexts": [
+        "node-bundled"
+      ],
+      "review_status": "confirmed",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Обрабатывает HTTP, URL или JSON в среде исполнения сетевого приложения; поддерживает передачу данных обработчикам приложения.",
+      "evidence": [
+        "runtime-components.json:versions.undici",
+        "deps/undici",
+        "server.ts"
+      ]
+    },
+    {
+      "purl": "pkg:generic/unicode@17.0",
+      "contexts": [
+        "node-bundled"
+      ],
+      "review_status": "confirmed",
+      "properties": {
+        "GOST:attack_surface": "no",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Набор локализационных данных, таблиц символов или часовых поясов в составе ICU; самостоятельные функции отсутствуют.",
+      "evidence": [
+        "runtime-components.json:versions.unicode",
+        "deps/icu-small"
+      ]
+    },
+    {
+      "purl": "pkg:generic/sqlite@3.44.2",
+      "contexts": [
+        "sqlite3-addon"
+      ],
+      "review_status": "confirmed",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "indirect"
+      },
+      "rationale": "Выполняет SQL-запросы серверных обработчиков и операции с данными пользователей; решение о полномочиях выполняется в обработчиках приложения.",
+      "evidence": [
+        "models/index.ts",
+        "routes/login.ts",
+        "sqlite3@5.1.7:package/deps/sqlite-autoconf-3440200.tar.gz"
+      ]
+    },
+    {
+      "purl": "pkg:github/jameslan/libxml2@f52e859efe97cf3f0b78d731976402748878529a",
+      "contexts": [
+        "wasm-bundled"
+      ],
+      "review_status": "confirmed",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Разбирает загружаемые XML-документы в обработчике загрузки файлов.",
+      "evidence": [
+        "routes/fileUpload.ts",
+        "lib/xml.ts"
+      ]
+    },
+    {
+      "purl": "pkg:github/juice-shop/juice-shop@ab1f9935be5aaaaab0e9f9cfe5daf6f237764f23#frontend/src/assets/private/CopyShader.js",
+      "contexts": [
+        "vendored-browser"
+      ],
+      "review_status": "confirmed",
+      "properties": {
+        "GOST:attack_surface": "indirect",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Выполняет отрисовку браузерной сцены и обработку графических параметров, задаваемых кодом страницы.",
+      "evidence": [
+        "frontend/src/assets/private/threejs-demo.html",
+        "frontend/src/assets/private/CopyShader.js"
+      ]
+    },
+    {
+      "purl": "pkg:github/juice-shop/juice-shop@ab1f9935be5aaaaab0e9f9cfe5daf6f237764f23#frontend/src/assets/private/EffectComposer.js",
+      "contexts": [
+        "vendored-browser"
+      ],
+      "review_status": "confirmed",
+      "properties": {
+        "GOST:attack_surface": "indirect",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Выполняет отрисовку браузерной сцены и обработку графических параметров, задаваемых кодом страницы.",
+      "evidence": [
+        "frontend/src/assets/private/threejs-demo.html",
+        "frontend/src/assets/private/EffectComposer.js"
+      ]
+    },
+    {
+      "purl": "pkg:github/juice-shop/juice-shop@ab1f9935be5aaaaab0e9f9cfe5daf6f237764f23#frontend/src/assets/private/MaskPass.js",
+      "contexts": [
+        "vendored-browser"
+      ],
+      "review_status": "confirmed",
+      "properties": {
+        "GOST:attack_surface": "indirect",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Выполняет отрисовку браузерной сцены и обработку графических параметров, задаваемых кодом страницы.",
+      "evidence": [
+        "frontend/src/assets/private/threejs-demo.html",
+        "frontend/src/assets/private/MaskPass.js"
+      ]
+    },
+    {
+      "purl": "pkg:github/juice-shop/juice-shop@ab1f9935be5aaaaab0e9f9cfe5daf6f237764f23#frontend/src/assets/private/OrbitControls.js",
+      "contexts": [
+        "vendored-browser"
+      ],
+      "review_status": "confirmed",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Обрабатывает события мыши и клавиатуры браузерной сцены.",
+      "evidence": [
+        "frontend/src/assets/private/threejs-demo.html",
+        "frontend/src/assets/private/OrbitControls.js"
+      ]
+    },
+    {
+      "purl": "pkg:github/juice-shop/juice-shop@ab1f9935be5aaaaab0e9f9cfe5daf6f237764f23#frontend/src/assets/private/RenderPass.js",
+      "contexts": [
+        "vendored-browser"
+      ],
+      "review_status": "confirmed",
+      "properties": {
+        "GOST:attack_surface": "indirect",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Выполняет отрисовку браузерной сцены и обработку графических параметров, задаваемых кодом страницы.",
+      "evidence": [
+        "frontend/src/assets/private/threejs-demo.html",
+        "frontend/src/assets/private/RenderPass.js"
+      ]
+    },
+    {
+      "purl": "pkg:github/juice-shop/juice-shop@ab1f9935be5aaaaab0e9f9cfe5daf6f237764f23#frontend/src/assets/private/ShaderPass.js",
+      "contexts": [
+        "vendored-browser"
+      ],
+      "review_status": "confirmed",
+      "properties": {
+        "GOST:attack_surface": "indirect",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Выполняет отрисовку браузерной сцены и обработку графических параметров, задаваемых кодом страницы.",
+      "evidence": [
+        "frontend/src/assets/private/threejs-demo.html",
+        "frontend/src/assets/private/ShaderPass.js"
+      ]
+    },
+    {
+      "purl": "pkg:github/juice-shop/juice-shop@ab1f9935be5aaaaab0e9f9cfe5daf6f237764f23#frontend/src/assets/private/dat.gui.min.js",
+      "contexts": [
+        "vendored-browser"
+      ],
+      "review_status": "confirmed",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Обрабатывает события мыши и клавиатуры браузерной сцены.",
+      "evidence": [
+        "frontend/src/assets/private/threejs-demo.html",
+        "frontend/src/assets/private/dat.gui.min.js"
+      ]
+    },
+    {
+      "purl": "pkg:github/juice-shop/juice-shop@ab1f9935be5aaaaab0e9f9cfe5daf6f237764f23#frontend/src/assets/private/stats.min.js",
+      "contexts": [
+        "vendored-browser"
+      ],
+      "review_status": "confirmed",
+      "properties": {
+        "GOST:attack_surface": "yes",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Обрабатывает события мыши и клавиатуры браузерной сцены.",
+      "evidence": [
+        "frontend/src/assets/private/threejs-demo.html",
+        "frontend/src/assets/private/stats.min.js"
+      ]
+    },
+    {
+      "purl": "pkg:github/juice-shop/juice-shop@ab1f9935be5aaaaab0e9f9cfe5daf6f237764f23#frontend/src/assets/private/three.js",
+      "contexts": [
+        "vendored-browser"
+      ],
+      "review_status": "confirmed",
+      "properties": {
+        "GOST:attack_surface": "indirect",
+        "GOST:security_function": "no"
+      },
+      "rationale": "Выполняет отрисовку браузерной сцены и обработку графических параметров, задаваемых кодом страницы.",
+      "evidence": [
+        "frontend/src/assets/private/threejs-demo.html",
+        "frontend/src/assets/private/three.js"
+      ]
+    }
+  ],
+  "source_overrides": {
+    "sqlite3-addon": {
+      "name": "SQLite",
+      "version": "3.44.2",
+      "purl": "pkg:generic/sqlite@3.44.2",
+      "source_references": [
+        {
+          "type": "source-distribution",
+          "url": "https://www.sqlite.org/2023/sqlite-autoconf-3440200.tar.gz",
+          "evidence": {
+            "sha256": "1c6719a148bc41cf0f2bbbe3926d7ce3f5ca09d878f1246fcc20767b175bb407"
+          }
+        }
+      ],
+      "parent": "pkg:npm/sqlite3@5.1.7"
+    },
+    "wasm-bundled": {
+      "name": "libxml2",
+      "version": "f52e859efe97cf3f0b78d731976402748878529a",
+      "purl": "pkg:github/jameslan/libxml2@f52e859efe97cf3f0b78d731976402748878529a",
+      "source_references": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/jameslan/libxml2.git",
+          "evidence": {
+            "commit": "f52e859efe97cf3f0b78d731976402748878529a",
+            "gitlink_source": "https://api.github.com/repos/jameslan/libxml2-wasm/contents/libxml2?ref=v0.7.1"
+          }
+        }
+      ],
+      "parent": "pkg:npm/libxml2-wasm@0.7.1"
+    }
+  },
+  "classification_defaults": {
+    "GOST:attack_surface": "indirect",
+    "GOST:security_function": "indirect"
+  }
+}

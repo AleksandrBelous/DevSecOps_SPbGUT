@@ -10,6 +10,30 @@ esac
 
 report_dir=.local/reports/sbom
 mkdir -p "$report_dir"
+# Remove results from an earlier local run; stale outputs must not mask a failed collection.
+rm -f "$report_dir/sbom-juice-shop.cdx.json" "$report_dir/containers-juice-shop.cdx.json" \
+  "$report_dir/sbom-juice-shop.cdx.json.sha256" "$report_dir/containers-juice-shop.cdx.json.sha256" \
+  "$report_dir/validation.json" "$report_dir/summary.json" "$report_dir/pending.json" \
+  "$report_dir/enrichment.json" "$report_dir/coverage.json"
+on_exit() {
+  result=$?
+  if [ "$result" -ne 0 ] && [ ! -s "$report_dir/validation.json" ]; then
+    printf '{"status":"failed","errors":[{"phase":"collection","message":"Input collection failed; see job log"}]}\n' > "$report_dir/validation.json"
+  fi
+}
+trap on_exit EXIT
+{
+  trivy --version
+  python3 --version
+  rhash --version
+  skopeo --version
+  umoci --version
+  python3 -c 'from importlib.metadata import version; print("jsonschema", version("jsonschema")); print("packageurl-python", version("packageurl-python"))'
+  printf 'Image: %s\nPlatform: linux/amd64\n' "$JUICE_SHOP_IMAGE"
+  printf 'Generated: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  printf 'Commit: %s\nPipeline: %s\nJob: %s\n' \
+    "${CI_COMMIT_SHA:-local}" "${CI_PIPELINE_ID:-local}" "${CI_JOB_ID:-local}"
+} > "$report_dir/generation.txt"
 source_dir="$report_dir/inputs/juice-shop"
 mkdir -p "$source_dir/frontend"
 for file in package.json package-lock.json frontend/package.json frontend/package-lock.json; do
@@ -38,18 +62,5 @@ trivy fs \
   --timeout 15m \
   --no-progress \
   "$source_dir"
+python3 scripts/juice-shop/collect-sbom-inputs.py --output "$report_dir/enrichment-inputs"
 python3 scripts/juice-shop/merge-sbom.py "$report_dir"
-
-{
-  trivy --version
-  python3 --version
-  printf 'Image: %s\nPlatform: linux/amd64\n' "$JUICE_SHOP_IMAGE"
-  printf 'Generated: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  printf 'Commit: %s\nPipeline: %s\nJob: %s\n' \
-    "${CI_COMMIT_SHA:-local}" "${CI_PIPELINE_ID:-local}" "${CI_JOB_ID:-local}"
-} > "$report_dir/generation.txt"
-
-cd "$report_dir"
-sha256sum sbom-juice-shop.cdx.json > sbom-juice-shop.cdx.json.sha256
-cat generation.txt
-cat sbom-juice-shop.cdx.json.sha256

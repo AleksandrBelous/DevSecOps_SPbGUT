@@ -146,7 +146,7 @@ juice-shop-sbom:
   extends: .job-status
   stage: sbom
   when: always
-  timeout: 20m
+  timeout: 40m
   image:
     name: aquasec/trivy:0.77.0
     entrypoint: [ "" ]
@@ -155,8 +155,17 @@ juice-shop-sbom:
     GIT_SUBMODULE_PATHS: apps/juice-shop
     JUICE_SHOP_IMAGE: bkimminich/juice-shop:v20.5.0@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09
     TRIVY_CACHE_DIR: "$CI_PROJECT_DIR/.local/cache/trivy-sbom"
+  cache:
+    key: juice-shop-sbom-sources-v1
+    paths:
+      - .local/cache/sbom-sources/
+    policy: pull-push
+    when: always
   script:
-    - apk add --no-cache python3
+    - apk add --no-cache python3 py3-jsonschema py3-pip rhash skopeo umoci git
+    - python3 -m venv --system-site-packages /tmp/sbom-venv
+    - /tmp/sbom-venv/bin/pip install --disable-pip-version-check packageurl-python==0.17.6 'jsonschema[format-nongpl]==4.26.0'
+    - export PATH="/tmp/sbom-venv/bin:$PATH"
     - sh scripts/juice-shop/sbom-juice-shop.sh
   artifacts:
     when: always
