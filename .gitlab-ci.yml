@@ -9,13 +9,16 @@ stages:
   - container
   - sbom
   - dast
+  - security-gate
   - report
+  - deploy
 
 variables:
   GIT_SUBMODULE_STRATEGY: normal
   GIT_SUBMODULE_DEPTH: "1"
 
 smoke-test:
+  extends: .job-status
   stage: prepare
   image: alpine:3.23
   script:
@@ -27,7 +30,9 @@ smoke-test:
       uname -a >> smoke-test.txt
     - cat smoke-test.txt
   artifacts:
+    when: always
     paths:
+      - .local/reports/job-status/$CI_JOB_NAME.json
       - smoke-test.txt
     expire_in: never
 
@@ -138,6 +143,7 @@ webgoat-secrets-image-scan:
     expire_in: never
 
 juice-shop-sbom:
+  extends: .job-status
   stage: sbom
   when: always
   timeout: 20m
@@ -153,7 +159,9 @@ juice-shop-sbom:
     - apk add --no-cache python3
     - sh scripts/juice-shop/sbom-juice-shop.sh
   artifacts:
+    when: always
     paths:
+      - .local/reports/job-status/$CI_JOB_NAME.json
       - .local/reports/sbom/
     expire_in: never
 

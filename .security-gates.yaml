@@ -16,7 +16,17 @@ variables:
         "$CI_JOB_NAME" "$CI_JOB_ID" "$CI_JOB_STATUS" "$CI_PIPELINE_ID" "$CI_COMMIT_SHA" \
         > ".local/reports/scan-status/$CI_JOB_NAME.json"
 
+.job-status:
+  # Required preparation jobs and gates publish their execution identity/status.
+  after_script:
+    - mkdir -p .local/reports/job-status
+    - |
+      printf '{"job":"%s","job_id":"%s","status":"%s","pipeline":"%s","commit":"%s"}\n' \
+        "$CI_JOB_NAME" "$CI_JOB_ID" "$CI_JOB_STATUS" "$CI_PIPELINE_ID" "$CI_COMMIT_SHA" \
+        > ".local/reports/job-status/$CI_JOB_NAME.json"
+
 .direction-gate:
+  extends: .job-status
   image: python:3.14-alpine
   timeout: 5m
   variables:
@@ -28,6 +38,7 @@ variables:
     when: always
     paths:
       - .local/reports/security-gates/
+      - .local/reports/job-status/$CI_JOB_NAME.json
     expire_in: never
 
 juice-shop-secrets-gate:
@@ -123,4 +134,157 @@ webgoat-dast-gate:
       artifacts: true
   script:
     - python scripts/security-gates/zap.py webgoat
+
+.release-gate:
+  extends: .direction-gate
+  stage: security-gate
+  artifacts:
+    when: always
+    paths:
+      - .local/reports/release-gates/
+      - .local/reports/job-status/$CI_JOB_NAME.json
+    expire_in: never
+
+.demo-deploy:
+  stage: deploy
+  image: python:3.14-alpine
+  timeout: 5m
+  variables:
+    GIT_SUBMODULE_STRATEGY: none
+    PYTHONDONTWRITEBYTECODE: "1"
+  when: on_success
+  allow_failure: false
+  artifacts:
+    when: always
+    paths:
+      - .local/reports/deploy/
+    expire_in: never
+
+juice-shop-release-gate:
+  extends: .release-gate
+  needs:
+    - job: juice-shop-secrets-gate
+      artifacts: true
+    - job: juice-shop-sast-gate
+      artifacts: true
+    - job: juice-shop-sca-gate
+      artifacts: true
+    - job: juice-shop-container-gate
+      artifacts: true
+    - job: juice-shop-dast-gate
+      artifacts: true
+    - job: juice-shop-secrets-source-scan
+      artifacts: true
+    - job: juice-shop-secrets-image-scan
+      artifacts: true
+    - job: juice-shop-sast-scan
+      artifacts: true
+    - job: juice-shop-sca-scan
+      artifacts: true
+    - job: juice-shop-container-scan
+      artifacts: true
+    - job: juice-shop-dast-scan
+      artifacts: true
+    - job: smoke-test
+      artifacts: true
+    - job: juice-shop-sbom
+      artifacts: true
+  script:
+    - python scripts/security-gates/release.py juice-shop
+
+juice-shop-deploy:
+  extends: .demo-deploy
+  needs:
+    - job: juice-shop-release-gate
+      artifacts: true
+    - job: juice-shop-secrets-gate
+      artifacts: true
+    - job: juice-shop-sast-gate
+      artifacts: true
+    - job: juice-shop-sca-gate
+      artifacts: true
+    - job: juice-shop-container-gate
+      artifacts: true
+    - job: juice-shop-dast-gate
+      artifacts: true
+    - job: juice-shop-secrets-source-scan
+      artifacts: true
+    - job: juice-shop-secrets-image-scan
+      artifacts: true
+    - job: juice-shop-sast-scan
+      artifacts: true
+    - job: juice-shop-sca-scan
+      artifacts: true
+    - job: juice-shop-container-scan
+      artifacts: true
+    - job: juice-shop-dast-scan
+      artifacts: true
+    - job: smoke-test
+      artifacts: true
+    - job: juice-shop-sbom
+      artifacts: true
+  script:
+    - python scripts/security-gates/demo-deploy.py juice-shop
+
+webgoat-release-gate:
+  extends: .release-gate
+  needs:
+    - job: webgoat-secrets-gate
+      artifacts: true
+    - job: webgoat-sast-gate
+      artifacts: true
+    - job: webgoat-sca-gate
+      artifacts: true
+    - job: webgoat-container-gate
+      artifacts: true
+    - job: webgoat-dast-gate
+      artifacts: true
+    - job: webgoat-secrets-source-scan
+      artifacts: true
+    - job: webgoat-secrets-image-scan
+      artifacts: true
+    - job: webgoat-sast-scan
+      artifacts: true
+    - job: webgoat-sca-scan
+      artifacts: true
+    - job: webgoat-container-scan
+      artifacts: true
+    - job: webgoat-dast-scan
+      artifacts: true
+    - job: smoke-test
+      artifacts: true
+  script:
+    - python scripts/security-gates/release.py webgoat
+
+webgoat-deploy:
+  extends: .demo-deploy
+  needs:
+    - job: webgoat-release-gate
+      artifacts: true
+    - job: webgoat-secrets-gate
+      artifacts: true
+    - job: webgoat-sast-gate
+      artifacts: true
+    - job: webgoat-sca-gate
+      artifacts: true
+    - job: webgoat-container-gate
+      artifacts: true
+    - job: webgoat-dast-gate
+      artifacts: true
+    - job: webgoat-secrets-source-scan
+      artifacts: true
+    - job: webgoat-secrets-image-scan
+      artifacts: true
+    - job: webgoat-sast-scan
+      artifacts: true
+    - job: webgoat-sca-scan
+      artifacts: true
+    - job: webgoat-container-scan
+      artifacts: true
+    - job: webgoat-dast-scan
+      artifacts: true
+    - job: smoke-test
+      artifacts: true
+  script:
+    - python scripts/security-gates/demo-deploy.py webgoat
 

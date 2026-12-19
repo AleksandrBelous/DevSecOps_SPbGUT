@@ -23,6 +23,7 @@ class Gate:
         self.direction = direction
         self.result = {
             "application": app, "direction": direction,
+            "job_id": os.environ.get("CI_JOB_ID"),
             "pipeline": os.environ.get("CI_PIPELINE_ID"),
             "commit": os.environ.get("CI_COMMIT_SHA"),
             "policy": {}, "inputs": [], "errors": [], "findings": [],
