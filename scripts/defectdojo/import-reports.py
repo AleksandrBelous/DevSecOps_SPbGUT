@@ -44,8 +44,9 @@ def validate_report(path, scan_type, report_kind=None):
     if report_kind == "secrets":
         # Trivy 0.77 omits Results entirely when a secret-only scan is clean.
         # Successful scanner jobs are required by CI before this import runs.
+        # A Git checkout is reported as repository, a plain copy as filesystem.
         if (report.get("SchemaVersion") != 2 or not report.get("ArtifactName")
-                or report.get("ArtifactType") not in ("filesystem", "container_image")):
+                or report.get("ArtifactType") not in ("filesystem", "repository", "container_image")):
             raise ValueError(f"Invalid Trivy secret report: {path}")
         results = report.get("Results", [])
         if not isinstance(results, list):
